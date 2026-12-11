@@ -32,7 +32,7 @@ dimensions:
     comment: "Policy number the claim attaches to"
   - name: Currency Code
     expr: source.currency_code
-    comment: "Native (original) currency of the amounts"
+    comment: "Native (original) currency of the amounts. Participation currency can differ from the claim currency; never use Currency Code as a join key to claim financials (join on Broker Claim Number only)"
     synonyms:
       - currency
   - name: Last Movement Date

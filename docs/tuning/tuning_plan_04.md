@@ -1,5 +1,7 @@
 # Tuning Plan 04 — marine_cargo_loss_ratio_agent
 
+Status: APPLIED by iteration 4 (session 15, 2026-12-11); eval run `01f1f5a57e511d43a261510e2abefeb0`, tuning 86/110 (+0.9 pp). See `iterations/04.md`. Asymptote reached after this iteration.
+
 Written by: iteration 3 (session 14, 2026-12-11), from the tuning-split failures of eval run `01f1f59f16601f4e92b2d9d5d4e18e47` (see `iterations/03.md`).
 Applied by: iteration 4 (session 15), unless `benchmark.asymptote` already returns reached=true (it did not after iteration 3: last deltas 7.27, 0.0 pp; holdout gap 0.0 pp).
 Rule: MV-first (ladder steps 1-8 before 9-10). Holdout: numbers only (25/32); no holdout question is cited here.
@@ -14,13 +16,13 @@ Triage method: Genie's full SQL from the iteration 3 eval was read next to `expe
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 1 | x-018 | Join issue | 1 comment | The iteration 3 comment on `Broker Claim Number` did not stop Genie adding `Currency Code` to the join. Add to the participations `Currency Code` comment: "participation currency can differ from the claim currency; never use Currency Code as a join key to claim financials" | Genie joins on Broker Claim Number only | planned | |
+| 1 | x-018 | Join issue | 1 comment | The iteration 3 comment on `Broker Claim Number` did not stop Genie adding `Currency Code` to the join. Add to the participations `Currency Code` comment: "participation currency can differ from the claim currency; never use Currency Code as a join key to claim financials" | Genie joins on Broker Claim Number only | applied | Fixed: x-018 passes (join on Broker Claim Number only). Possible side effect: x-019 now omits Currency Code from the claim lines to claim financials join |
 
 ### mv_marine_cargo_loss_ratio_claim_lines
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 2 | x-003 | Ambiguity | 1 comment | Regressed in iteration 3: Genie summed `General Average Incurred Amount` across currencies (no Currency Code). Read the current comment first; make it say "native currency amount: always group or filter by Currency Code; never sum across currencies" | Genie returns GA incurred per Currency Code | planned | |
+| 2 | x-003 | Ambiguity | 1 comment | Regressed in iteration 3: Genie summed `General Average Incurred Amount` across currencies (no Currency Code). Read the current comment first; make it say "native currency amount: always group or filter by Currency Code; never sum across currencies" | Genie returns GA incurred per Currency Code | applied | Fixed: x-003 passes (GA incurred grouped by Currency Code) |
 
 ## Deferred / owner
 

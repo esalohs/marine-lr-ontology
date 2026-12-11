@@ -103,7 +103,7 @@ measures:
       - incurred
   - name: General Average Incurred Amount
     expr: SUM(source.settled + source.outstanding) FILTER (WHERE source.interest = 'general average')
-    comment: "Incurred on general average lines in native currency (candidate rule interest = 'general average', unconfirmed). Already restricted to general average lines: add no extra Interest filter; group by Currency Code"
+    comment: "Incurred on general average lines in native currency (candidate rule interest = 'general average', unconfirmed). Already restricted to general average lines: add no extra Interest filter. Native currency amount: always group or filter by Currency Code; never sum across currencies"
     synonyms:
       - GA incurred
   - name: Open Claim Count

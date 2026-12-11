@@ -242,5 +242,39 @@
       "correct": 85,
       "n": 110
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "Currency Code comment: participation currency can differ from claim currency; never a join key to claim financials (join on Broker Claim Number only)",
+        "questions": [
+          "x-018"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_participations"
+      },
+      {
+        "change": "General Average Incurred Amount comment: native currency amount, always group or filter by Currency Code, never sum across currencies",
+        "questions": [
+          "x-003"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_lines"
+      }
+    ],
+    "eval_run_id": "01f1f5a57e511d43a261510e2abefeb0",
+    "holdout": {
+      "accuracy": 0.8125,
+      "correct": 26,
+      "n": 32
+    },
+    "iteration": 4,
+    "label": "iteration_04",
+    "started_at": "2026-12-11T20:57:35.976493+00:00",
+    "tuning": {
+      "accuracy": 0.7818181818181819,
+      "correct": 86,
+      "n": 110
+    }
   }
 ]
