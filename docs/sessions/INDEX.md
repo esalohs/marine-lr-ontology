@@ -2,6 +2,7 @@
 
 One line per build session summary, newest first. Maintained by the wave integrator.
 
+* 2026-12-11 | wave 14 | session 18 | [Independent Report Simulation](2026-12-11_w14-18-report-simulation.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 13 | session 17 | [Tuning Iteration 6 (Conditional) & Tuning Summary](2026-12-11_w13-17-tuning-iteration-6-summary.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 12 | session 16 | [Tuning Iteration 5 (Conditional, MV-First)](2026-12-11_w12-16-tuning-iteration-5.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 11 | session 15 | [Tuning Iteration 4 (Conditional, MV-First)](2026-12-11_w11-15-tuning-iteration-4.md) | edit | pass (run 664960458259955)
