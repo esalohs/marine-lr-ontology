@@ -1,7 +1,7 @@
 # Tuning Plan 03 — marine_cargo_loss_ratio_agent
 
 Written by: iteration 2 (session 13, 2026-12-11), from the tuning-split failures of eval run `01f1f598616d132ca44573fda1ed354f` (see `iterations/02.md`).
-Applied by: iteration 3 (session 14).
+Applied by: iteration 3 (session 14). **Status: APPLIED** 2026-12-11 (register run 861317783323127 SUCCESS, agents deployed 20:11:20Z, eval run `01f1f59f16601f4e92b2d9d5d4e18e47`: tuning 85/110, +0.0 pp; see `iterations/03.md`).
 Rule: MV-first (ladder steps 1-8 before 9-10). Holdout: numbers only (24/32); no holdout question is cited here.
 
 Iteration 2 tuning split: 85/110 correct (77.3%), +7.3 pp over iteration 1. 25 tuning-split failures, each classified below with exactly one category and one ladder step.
@@ -14,25 +14,25 @@ Triage method: Genie's full SQL from the iteration 2 eval was read next to `expe
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 1 | a-031, b-022 | Ambiguity | 2 synonyms | Steps 1 (iteration 1) and 8 (iteration 2) did not move Genie off the USD measures here. Remove synonym "gross incurred" from `Incurred Loss USD` and "gross premium" from `Gross Written Premium USD` (they stay on claims_financials `Gross Incurred Amount` and policy_premium `Gross Written Premium`). Watch for regressions on loss-ratio questions that say "gross premium" | Genie picks the native-currency measures and filters/returns Currency Code | planned | |
+| 1 | a-031, b-022 | Ambiguity | 2 synonyms | Steps 1 (iteration 1) and 8 (iteration 2) did not move Genie off the USD measures here. Remove synonym "gross incurred" from `Incurred Loss USD` and "gross premium" from `Gross Written Premium USD` (they stay on claims_financials `Gross Incurred Amount` and policy_premium `Gross Written Premium`). Watch for regressions on loss-ratio questions that say "gross premium" | Genie picks the native-currency measures and filters/returns Currency Code | applied | b-022 now uses policy_premium Gross Written Premium with Currency Code (still graded fail: RANK vs LIMIT, reclassified defect); a-031 still answers from Incurred Loss USD; no loss-ratio regression |
 
 ### mv_marine_cargo_loss_ratio_data_quality
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 2 | a-039 | Synonym gap | 2 synonyms | Genie used `COUNT(DISTINCT Check Name)` for "reconciliation checks ran". Add synonyms "checks run", "number of checks", "reconciliation checks" to `Assertion Count`, and comment "each assertion row is one check run; use this measure to count checks run" | Genie uses `Assertion Count` | planned | |
+| 2 | a-039 | Synonym gap | 2 synonyms | Genie used `COUNT(DISTINCT Check Name)` for "reconciliation checks ran". Add synonyms "checks run", "number of checks", "reconciliation checks" to `Assertion Count`, and comment "each assertion row is one check run; use this measure to count checks run" | Genie uses `Assertion Count` | applied | fixed: a-039 passes with MEASURE(`Assertion Count`) |
 
 ### mv_marine_cargo_loss_ratio_participations
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 3 | x-018 | Join issue | 1 comment | Confirmed from the full SQL: Genie joins participations to claim financials on Broker Claim Number and Currency Code. Add to `Broker Claim Number` comment: "join participations to claim financials on Broker Claim Number only (participation currency can differ)" | Participation counts are not dropped | planned | |
+| 3 | x-018 | Join issue | 1 comment | Confirmed from the full SQL: Genie joins participations to claim financials on Broker Claim Number and Currency Code. Add to `Broker Claim Number` comment: "join participations to claim financials on Broker Claim Number only (participation currency can differ)" | Participation counts are not dropped | applied | still failing: Genie still joins on Broker Claim Number and Currency Code |
 
 ### Agent (steps 9-10, exhaustion record required)
 
 | # | Question ids | Category | Ladder step | Change | Exhaustion record | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 4 | x-022 | Ambiguity | 9 instruction | One text instruction: "'premium written' or 'gross premium' without 'USD' means native premium from mv_marine_cargo_loss_ratio_policy_premium, returned with Currency Code; USD amounts come from policy_results". Apply only if action 1 does not already fix x-022 in a pre-check; otherwise mark reverted-not-needed | see records below | planned | |
+| 4 | x-022 | Ambiguity | 9 instruction | One text instruction: "'premium written' or 'gross premium' without 'USD' means native premium from mv_marine_cargo_loss_ratio_policy_premium, returned with Currency Code; USD amounts come from policy_results". Apply only if action 1 does not already fix x-022 in a pre-check; otherwise mark reverted-not-needed | see records below | applied | pre-check after action 1 still failed, so applied; fixed: x-022 uses policy_premium native premium with Currency Code |
 
 ## Exhaustion records
 

@@ -2542,7 +2542,8 @@
       {
         "content": [
           "For loss ratios, premium and any USD total, use mv_marine_cargo_loss_ratio_policy_results; the claim lines, claims financials, participations and policy premium views hold native-currency amounts and cannot be added across currencies.",
-          "Use mv_marine_cargo_loss_ratio_data_quality only for questions about test or reconciliation results of the published tables, never for business KPIs."
+          "Use mv_marine_cargo_loss_ratio_data_quality only for questions about test or reconciliation results of the published tables, never for business KPIs.",
+          "'premium written' or 'gross premium' without 'USD' means native premium from mv_marine_cargo_loss_ratio_policy_premium, returned with Currency Code; USD amounts come from mv_marine_cargo_loss_ratio_policy_results."
         ],
         "id": "c086c407da44535193c7a6669c831f49"
       }

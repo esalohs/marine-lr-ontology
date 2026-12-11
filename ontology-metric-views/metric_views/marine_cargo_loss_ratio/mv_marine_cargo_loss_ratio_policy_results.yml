@@ -86,7 +86,6 @@ measures:
     synonyms:
       - premium
       - GWP
-      - gross premium
       - earned premium
     format:
       type: currency
@@ -119,7 +118,6 @@ measures:
     synonyms:
       - incurred
       - incurred losses
-      - gross incurred
     format:
       type: currency
       currency_code: USD

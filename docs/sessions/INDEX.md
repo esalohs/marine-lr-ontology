@@ -2,6 +2,7 @@
 
 One line per build session summary, newest first. Maintained by the wave integrator.
 
+* 2026-12-11 | wave 10 | session 14 | [Tuning Iteration 3 (MV-First)](2026-12-11_w10-14-tuning-iteration-3.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 9 | session 13 | [Tuning Iteration 2 (MV-First)](2026-12-11_w9-13-tuning-iteration-2.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 8 | session 12 | [Tuning Iteration 1 (MV-First)](2026-12-11_w8-12-tuning-iteration-1.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 7 | session 11 | [Benchmark Baseline & Tuning Plan 01](2026-12-11_w7-11-benchmark-baseline.md) | edit | pass (run 664960458259955)

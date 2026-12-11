@@ -28,7 +28,11 @@ dimensions:
 measures:
   - name: Assertion Count
     expr: COUNT(1)
-    comment: "Number of test assertions"
+    comment: "Number of test assertions; each assertion row is one check run; use this measure to count checks run"
+    synonyms:
+      - checks run
+      - number of checks
+      - reconciliation checks
   - name: Passed Assertion Count
     expr: COUNT(1) FILTER (WHERE source.passed = true)
     comment: "Number of assertions that passed"

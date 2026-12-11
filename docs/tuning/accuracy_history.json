@@ -191,5 +191,56 @@
       "correct": 85,
       "n": 110
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "removed synonyms 'gross incurred' (Incurred Loss USD) and 'gross premium' (Gross Written Premium USD)",
+        "questions": [
+          "a-031",
+          "b-022"
+        ],
+        "step": 2,
+        "view": "mv_marine_cargo_loss_ratio_policy_results"
+      },
+      {
+        "change": "Assertion Count synonyms checks run / number of checks / reconciliation checks + comment",
+        "questions": [
+          "a-039"
+        ],
+        "step": 2,
+        "view": "mv_marine_cargo_loss_ratio_data_quality"
+      },
+      {
+        "change": "Broker Claim Number comment: join to claim financials on Broker Claim Number only",
+        "questions": [
+          "x-018"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_participations"
+      },
+      {
+        "change": "text instruction: 'premium written'/'gross premium' without USD = native premium from policy_premium with Currency Code",
+        "questions": [
+          "x-022"
+        ],
+        "step": 9,
+        "view": "agent"
+      }
+    ],
+    "eval_run_id": "01f1f59f16601f4e92b2d9d5d4e18e47",
+    "holdout": {
+      "accuracy": 0.78125,
+      "correct": 25,
+      "n": 32
+    },
+    "iteration": 3,
+    "label": "iteration_03",
+    "started_at": "2026-12-11T20:11:44.816059+00:00",
+    "tuning": {
+      "accuracy": 0.7727272727272727,
+      "correct": 85,
+      "n": 110
+    }
   }
 ]

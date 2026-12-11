@@ -23,7 +23,7 @@ dimensions:
     comment: "Eclipse participation identifier (carrier line on the claim)"
   - name: Broker Claim Number
     expr: source.broker_claim_number
-    comment: "Broker claim reference; one claim per conveyance. Participations are many per claim: aggregate participations per claim before joining claim financials"
+    comment: "Broker claim reference; one claim per conveyance. Participations are many per claim: aggregate participations per claim before joining claim financials; join participations to claim financials on Broker Claim Number only (participation currency can differ)"
     synonyms:
       - claim number
       - claim reference
