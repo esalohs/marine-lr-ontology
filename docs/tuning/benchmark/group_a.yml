@@ -1,0 +1,338 @@
+# View group: A (metric views: mv_marine_cargo_loss_ratio_claim_lines, mv_marine_cargo_loss_ratio_claims_financials, mv_marine_cargo_loss_ratio_data_quality)
+# Session 10a, build run 664960458259955. Single-view questions; cross-view questions are in cross_view.yml (10c).
+# expected_sql checked SUCCEEDED on 2026-12-11 (rendered tokens, read-only, warehouse statement execution)
+- id: a-001
+  question: "How many claims are in the claims statistics report?"
+  expected_sql: |
+    SELECT MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+  tags: ["type:simple", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Claim Count"]
+- id: a-002
+  question: "How many claim lines are there, split by claim versus fee lines?"
+  expected_sql: |
+    SELECT `Line Kind`, MEASURE(`Claim Line Count`) AS claim_line_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    GROUP BY ALL ORDER BY `Line Kind`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Claim Line Count", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Line Kind"]
+- id: a-003
+  question: "Total paid on claim lines in each original currency"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Settled Amount`) AS settled_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:synonym", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Settled Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code"]
+- id: a-004
+  question: "What is reported incurred by currency and interest (cargo, expenses, general average)?"
+  expected_sql: |
+    SELECT `Currency Code`, `Interest`, MEASURE(`Incurred Amount`) AS incurred_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    GROUP BY ALL ORDER BY `Currency Code`, `Interest`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Interest"]
+- id: a-005
+  question: "How much USD incurred was there on losses that happened in 2024?"
+  expected_sql: |
+    SELECT MEASURE(`Incurred Amount`) AS incurred_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Accident Year` = 2024 AND `Currency Code` = 'USD'
+  tags: ["type:time", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Accident Year", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code"]
+- id: a-006
+  question: "Number of claims per policy year on the claim lines report"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: ["type:time", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Claim Count", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Underwriting Year"]
+- id: a-007
+  question: "Which claims are still open, and what case reserve is held on each, in its currency?"
+  expected_sql: |
+    SELECT `Broker Claim Number`, `Currency Code`, MEASURE(`Outstanding Amount`) AS outstanding_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Claim Status` = 'Open'
+    GROUP BY ALL ORDER BY `Broker Claim Number`, `Currency Code`
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Outstanding Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Broker Claim Number", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Claim Status"]
+- id: a-008
+  question: "How many GA claims are there and what is their incurred in each currency?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`General Average Incurred Amount`) AS ga_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Is General Average` = 'Yes'
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:synonym", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Claim Count", "measure:mv_marine_cargo_loss_ratio_claim_lines.General Average Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Is General Average"]
+- id: a-009
+  question: "For each client, how many claims are currently open?"
+  expected_sql: |
+    SELECT `Client Name`, MEASURE(`Open Claim Count`) AS open_claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    GROUP BY ALL ORDER BY open_claim_count DESC, `Client Name`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Open Claim Count", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Client Name"]
+- id: a-010
+  question: "Which loss locations have the most claims?"
+  expected_sql: |
+    SELECT `Loss Location`, MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    GROUP BY ALL ORDER BY claim_count DESC, `Loss Location`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Claim Count", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Loss Location"]
+- id: a-011
+  question: "What share of USD incurred on claim lines is still outstanding?"
+  expected_sql: |
+    SELECT MEASURE(`Outstanding Amount`) / MEASURE(`Incurred Amount`) AS outstanding_share
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Currency Code` = 'USD'
+  tags: ["type:ratio", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Outstanding Amount", "measure:mv_marine_cargo_loss_ratio_claim_lines.Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code"]
+- id: a-012
+  question: "Top 5 named insureds by GBP settled amount"
+  expected_sql: |
+    SELECT `Insured Name`, MEASURE(`Settled Amount`) AS settled_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Currency Code` = 'GBP'
+    GROUP BY ALL ORDER BY settled_amount DESC LIMIT 5
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Settled Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Insured Name", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code"]
+- id: a-013
+  question: "What are the claim lines, kind and interest for policy 91001M24?"
+  expected_sql: |
+    SELECT `Broker Claim Number`, `Line Kind`, `Interest`, `Currency Code`, MEASURE(`Settled Amount`) AS settled_amount, MEASURE(`Outstanding Amount`) AS outstanding_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Policy Number` = '91001M24'
+    GROUP BY ALL ORDER BY `Broker Claim Number`, `Line Kind`, `Interest`, `Currency Code`
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Settled Amount", "measure:mv_marine_cargo_loss_ratio_claim_lines.Outstanding Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Broker Claim Number", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Line Kind", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Interest", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Policy Number"]
+- id: a-014
+  question: "How many claims had a loss in each month of 2024?"
+  expected_sql: |
+    SELECT DATE_TRUNC('MONTH', `Loss Date`) AS loss_month, MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Accident Year` = 2024
+    GROUP BY ALL ORDER BY loss_month
+  tags: ["type:time", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Claim Count", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Loss Date", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Accident Year"]
+- id: a-015
+  question: "What is the general average incurred in EUR? (zero or none if no GA lines)"
+  expected_sql: |
+    SELECT COALESCE(MEASURE(`General Average Incurred Amount`), 0) AS ga_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Currency Code` = 'EUR'
+  tags: ["type:edge", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.General Average Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code"]
+- id: a-016
+  question: "What are the fee lines (adjuster and surveyor costs) incurred by currency for open claims?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Incurred Amount`) AS incurred_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines
+    WHERE `Line Kind` = 'Fee' AND `Claim Status` = 'Open'
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:edge", "view:mv_marine_cargo_loss_ratio_claim_lines", "measure:mv_marine_cargo_loss_ratio_claim_lines.Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Currency Code", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Line Kind", "dimension:mv_marine_cargo_loss_ratio_claim_lines.Claim Status"]
+- id: a-017
+  question: "How many claims have current financials?"
+  expected_sql: |
+    SELECT MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+  tags: ["type:simple", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Claim Count"]
+- id: a-018
+  question: "How many current claim financial rows are there per currency?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Financial Row Count`) AS financial_row_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Financial Row Count", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-019
+  question: "What is total paid loss by currency at the current valuation?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Paid Amount`) AS paid_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:simple", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Paid Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-020
+  question: "Gross incurred by year of account and currency"
+  expected_sql: |
+    SELECT `Underwriting Year`, `Currency Code`, MEASURE(`Gross Incurred Amount`) AS gross_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    GROUP BY ALL ORDER BY `Underwriting Year`, `Currency Code`
+  tags: ["type:synonym", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Gross Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Underwriting Year", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-021
+  question: "How much salvage and subrogation have we recovered, by currency?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Recovered Amount`) AS recovered_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:synonym", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Recovered Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-022
+  question: "Show gross and net incurred side by side by currency"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Gross Incurred Amount`) AS gross_incurred, MEASURE(`Net Incurred Amount`) AS net_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Gross Incurred Amount", "measure:mv_marine_cargo_loss_ratio_claims_financials.Net Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-023
+  question: "What percentage of gross incurred has been recovered, in USD?"
+  expected_sql: |
+    SELECT MEASURE(`Recovered Amount`) / NULLIF(MEASURE(`Gross Incurred Amount`), 0) AS recovery_rate
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Currency Code` = 'USD'
+  tags: ["type:ratio", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Recovered Amount", "measure:mv_marine_cargo_loss_ratio_claims_financials.Gross Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-024
+  question: "How many claims are in litigation versus not?"
+  expected_sql: |
+    SELECT `Is Litigation`, MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    GROUP BY ALL ORDER BY `Is Litigation`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Claim Count", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Is Litigation"]
+- id: a-025
+  question: "Open claim count and outstanding reserve by accident year in GBP"
+  expected_sql: |
+    SELECT `Accident Year`, MEASURE(`Open Claim Count`) AS open_claim_count, MEASURE(`Outstanding Amount`) AS outstanding_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Currency Code` = 'GBP'
+    GROUP BY ALL ORDER BY `Accident Year`
+  tags: ["type:time", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Open Claim Count", "measure:mv_marine_cargo_loss_ratio_claims_financials.Outstanding Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Accident Year", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-026
+  question: "Which insured parties have the largest USD net incurred? Top 10"
+  expected_sql: |
+    SELECT `Insured Party Name`, MEASURE(`Net Incurred Amount`) AS net_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Currency Code` = 'USD'
+    GROUP BY ALL ORDER BY net_incurred DESC LIMIT 10
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Net Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Insured Party Name", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-027
+  question: "Paid loss by client group in EUR"
+  expected_sql: |
+    SELECT `Client Name`, MEASURE(`Paid Amount`) AS paid_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Currency Code` = 'EUR'
+    GROUP BY ALL ORDER BY paid_amount DESC
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Paid Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Client Name", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-028
+  question: "What valuation date are the claim financials as of, and how many claims does it cover?"
+  expected_sql: |
+    SELECT `Valued As Of`, MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    GROUP BY ALL ORDER BY `Valued As Of`
+  tags: ["type:time", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Claim Count", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Valued As Of"]
+- id: a-029
+  question: "Show the paid and outstanding for claim B080191001M24AAA by currency"
+  expected_sql: |
+    SELECT `Broker Claim Number`, `Currency Code`, MEASURE(`Paid Amount`) AS paid_amount, MEASURE(`Outstanding Amount`) AS outstanding_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Broker Claim Number` = 'B080191001M24AAA'
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Paid Amount", "measure:mv_marine_cargo_loss_ratio_claims_financials.Outstanding Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Broker Claim Number", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-030
+  question: "How many claims had an accident date in the first quarter of 2024?"
+  expected_sql: |
+    SELECT MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Accident Date` BETWEEN DATE'2024-01-01' AND DATE'2024-03-31'
+  tags: ["type:time", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Claim Count", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Accident Date"]
+- id: a-031
+  question: "Gross incurred per policy in USD, for policies with closed claims only, top 10"
+  expected_sql: |
+    SELECT `Policy Number`, MEASURE(`Gross Incurred Amount`) AS gross_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Currency Code` = 'USD' AND `Claim Status` = 'Closed'
+    GROUP BY ALL ORDER BY gross_incurred DESC LIMIT 10
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Gross Incurred Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Policy Number", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Claim Status"]
+- id: a-032
+  question: "What is the outstanding on claims in litigation? (zero or none if there are no litigated claims)"
+  expected_sql: |
+    SELECT COALESCE(MEASURE(`Outstanding Amount`), 0) AS outstanding_amount
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Is Litigation` = 'Yes'
+  tags: ["type:edge", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Outstanding Amount", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Is Litigation"]
+- id: a-033
+  question: "What is the average gross incurred per claim in GBP?"
+  expected_sql: |
+    SELECT MEASURE(`Gross Incurred Amount`) / MEASURE(`Claim Count`) AS avg_gross_incurred_per_claim
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims_financials
+    WHERE `Currency Code` = 'GBP'
+  tags: ["type:ratio", "view:mv_marine_cargo_loss_ratio_claims_financials", "measure:mv_marine_cargo_loss_ratio_claims_financials.Gross Incurred Amount", "measure:mv_marine_cargo_loss_ratio_claims_financials.Claim Count", "dimension:mv_marine_cargo_loss_ratio_claims_financials.Currency Code"]
+- id: a-034
+  question: "How many test assertions were run in total?"
+  expected_sql: |
+    SELECT MEASURE(`Assertion Count`) AS assertion_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+  tags: ["type:simple", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Assertion Count"]
+- id: a-035
+  question: "What is the overall test pass rate?"
+  expected_sql: |
+    SELECT MEASURE(`Pass Rate`) AS pass_rate
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+  tags: ["type:ratio", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Pass Rate"]
+- id: a-036
+  question: "Assertion pass rate by test category"
+  expected_sql: |
+    SELECT `Test Category`, MEASURE(`Pass Rate`) AS pass_rate
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    GROUP BY ALL ORDER BY `Test Category`
+  tags: ["type:ratio", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Pass Rate", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Category"]
+- id: a-037
+  question: "How many checks failed in each test scenario?"
+  expected_sql: |
+    SELECT `Test Scenario`, MEASURE(`Failed Assertion Count`) AS failed_assertion_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    GROUP BY ALL ORDER BY `Test Scenario`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Failed Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Scenario"]
+- id: a-038
+  question: "How many assertions passed per test run?"
+  expected_sql: |
+    SELECT `Test Run ID`, MEASURE(`Passed Assertion Count`) AS passed_assertion_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    GROUP BY ALL ORDER BY `Test Run ID`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Passed Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Run ID"]
+- id: a-039
+  question: "How many reconciliation checks ran on each test date?"
+  expected_sql: |
+    SELECT `Tested Date`, MEASURE(`Assertion Count`) AS assertion_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    GROUP BY ALL ORDER BY `Tested Date`
+  tags: ["type:time", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Tested Date"]
+- id: a-040
+  question: "Which assertion names have any failures?"
+  expected_sql: |
+    SELECT `Check Name`, MEASURE(`Failed Assertion Count`) AS failed_assertion_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    GROUP BY ALL
+    HAVING MEASURE(`Failed Assertion Count`) > 0
+    ORDER BY failed_assertion_count DESC, `Check Name`
+  tags: ["type:edge", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Failed Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Check Name"]
+- id: a-041
+  question: "How many published-table checks passed and failed?"
+  expected_sql: |
+    SELECT MEASURE(`Passed Assertion Count`) AS passed, MEASURE(`Failed Assertion Count`) AS failed
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    WHERE `Test Category` = 'published'
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Passed Assertion Count", "measure:mv_marine_cargo_loss_ratio_data_quality.Failed Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Category"]
+- id: a-042
+  question: "What was the success rate of the data quality tests in December 2026?"
+  expected_sql: |
+    SELECT MEASURE(`Pass Rate`) AS pass_rate
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    WHERE `Tested Date` BETWEEN DATE'2026-12-01' AND DATE'2026-12-31'
+  tags: ["type:synonym", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Pass Rate", "dimension:mv_marine_cargo_loss_ratio_data_quality.Tested Date"]
+- id: a-043
+  question: "How many assertions did scenario S2 run, and how many failed?"
+  expected_sql: |
+    SELECT MEASURE(`Assertion Count`) AS assertion_count, MEASURE(`Failed Assertion Count`) AS failed_assertion_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    WHERE `Test Scenario` = 'S2'
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Assertion Count", "measure:mv_marine_cargo_loss_ratio_data_quality.Failed Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Scenario"]
+- id: a-044
+  question: "Number of distinct test runs and assertions by category"
+  expected_sql: |
+    SELECT `Test Category`, COUNT(DISTINCT `Test Run ID`) AS test_runs, SUM(assertions) AS assertion_count
+    FROM (
+      SELECT `Test Category`, `Test Run ID`, MEASURE(`Assertion Count`) AS assertions
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+      GROUP BY ALL
+    )
+    GROUP BY `Test Category` ORDER BY `Test Category`
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Category", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Run ID"]
+- id: a-045
+  question: "How many unique_grain checks were run and what was their pass rate?"
+  expected_sql: |
+    SELECT MEASURE(`Assertion Count`) AS assertion_count, MEASURE(`Pass Rate`) AS pass_rate
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    WHERE `Check Name` LIKE '%unique_grain%'
+  tags: ["type:filter", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Assertion Count", "measure:mv_marine_cargo_loss_ratio_data_quality.Pass Rate", "dimension:mv_marine_cargo_loss_ratio_data_quality.Check Name"]
+- id: a-046
+  question: "What is the pass rate for the negative control tests in scenario S3? (none if that combination has no assertions)"
+  expected_sql: |
+    SELECT TRY_DIVIDE(MEASURE(`Passed Assertion Count`), MEASURE(`Assertion Count`)) AS pass_rate
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_data_quality
+    WHERE `Test Category` = 'negative_control' AND `Test Scenario` = 'S3'
+  tags: ["type:edge", "view:mv_marine_cargo_loss_ratio_data_quality", "measure:mv_marine_cargo_loss_ratio_data_quality.Passed Assertion Count", "measure:mv_marine_cargo_loss_ratio_data_quality.Assertion Count", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Category", "dimension:mv_marine_cargo_loss_ratio_data_quality.Test Scenario"]

@@ -1,0 +1,392 @@
+# View group: B (metric views: mv_marine_cargo_loss_ratio_participations, mv_marine_cargo_loss_ratio_policy_premium, mv_marine_cargo_loss_ratio_policy_results)
+# Second half of ontology-metric-views/metric_views/manifest.json by name. Session 10b, wave 6.
+# expected_sql checked SUCCEEDED on 2026-12-11 (rendered tokens, read-only)
+
+# ---------------------------------------------------------------- participations
+- id: b-001
+  question: "How many claim participations do we hold across all marine cargo claims?"
+  expected_sql: |
+    SELECT MEASURE(`Participation Count`) AS participation_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_participations, measure:Participation Count]
+- id: b-002
+  question: "Paid indemnity by currency"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Paid Indemnity`) AS paid_indemnity
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_participations, measure:Paid Indemnity, dimension:Currency Code]
+- id: b-003
+  question: "What are total surveyor and adjuster fees paid so far, split by original currency?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Paid Fees`) AS paid_fees
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_participations, measure:Paid Fees, dimension:Currency Code]
+- id: b-004
+  question: "How much indemnity reserve is still outstanding on open claims, per currency?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Outstanding Claim`) AS outstanding_claim
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Claim Status` = 'Open'
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_participations, measure:Outstanding Claim, dimension:Claim Status, dimension:Currency Code]
+- id: b-005
+  question: "Outstanding fee reserves by claim status and currency"
+  expected_sql: |
+    SELECT `Claim Status`, `Currency Code`, MEASURE(`Outstanding Fees`) AS outstanding_fees
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    GROUP BY ALL ORDER BY `Claim Status`, `Currency Code`
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_participations, measure:Outstanding Fees, dimension:Claim Status, dimension:Currency Code]
+- id: b-006
+  question: "Show the gross incurred on participations by accident year in GBP"
+  expected_sql: |
+    SELECT `Accident Year`, MEASURE(`Participation Incurred`) AS participation_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Currency Code` = 'GBP'
+    GROUP BY ALL ORDER BY `Accident Year`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_participations, measure:Participation Incurred, dimension:Accident Year, dimension:Currency Code]
+- id: b-007
+  question: "How many distinct claims had their latest Eclipse movement in each month of 2025?"
+  expected_sql: |
+    SELECT `Last Movement Month`, MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE YEAR(`Last Movement Date`) = 2025
+    GROUP BY ALL ORDER BY `Last Movement Month`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_participations, measure:Claim Count, dimension:Last Movement Month, dimension:Last Movement Date]
+- id: b-008
+  question: "List the carrier participations on claim B080191001M21AAC with their paid indemnity and currency"
+  expected_sql: |
+    SELECT `Participation ID`, `Currency Code`, MEASURE(`Paid Indemnity`) AS paid_indemnity
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Broker Claim Number` = 'B080191001M21AAC'
+    GROUP BY ALL ORDER BY `Participation ID`
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_participations, measure:Paid Indemnity, dimension:Participation ID, dimension:Broker Claim Number, dimension:Currency Code]
+- id: b-009
+  question: "Which claim reference has the most carrier lines?"
+  expected_sql: |
+    SELECT `Broker Claim Number`, MEASURE(`Participation Count`) AS participation_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    GROUP BY ALL ORDER BY participation_count DESC LIMIT 1
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_participations, measure:Participation Count, dimension:Broker Claim Number]
+- id: b-010
+  question: "For policy 91001M21, what is the total incurred per currency across its claim participations?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Participation Incurred`) AS participation_incurred
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Policy Number` = '91001M21'
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_participations, measure:Participation Incurred, dimension:Policy Number, dimension:Currency Code]
+- id: b-011
+  question: "What share of USD participation incurred is still outstanding (indemnity plus fees)?"
+  expected_sql: |
+    SELECT (MEASURE(`Outstanding Claim`) + MEASURE(`Outstanding Fees`)) / NULLIF(MEASURE(`Participation Incurred`), 0) AS outstanding_share
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Currency Code` = 'USD'
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_participations, measure:Outstanding Claim, measure:Outstanding Fees, measure:Participation Incurred, dimension:Currency Code]
+- id: b-012
+  question: "Average number of carrier participations per claim, by currency"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Participation Count`) / NULLIF(MEASURE(`Claim Count`), 0) AS participations_per_claim
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_participations, measure:Participation Count, measure:Claim Count, dimension:Currency Code]
+- id: b-013
+  question: "How many claims are still open, and how much indemnity has been paid on them in each currency?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Paid Indemnity`) AS paid_indemnity
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Claim Status` = 'Open'
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_participations, measure:Claim Count, measure:Paid Indemnity, dimension:Claim Status, dimension:Currency Code]
+- id: b-014
+  question: "Closed claims that still carry an outstanding reserve: list claim references and currency"
+  expected_sql: |
+    SELECT `Broker Claim Number`, `Currency Code`, MEASURE(`Outstanding Claim`) AS outstanding_claim, MEASURE(`Outstanding Fees`) AS outstanding_fees
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Claim Status` = 'Closed'
+    GROUP BY ALL
+    HAVING MEASURE(`Outstanding Claim`) + MEASURE(`Outstanding Fees`) <> 0
+    ORDER BY `Broker Claim Number`
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_participations, measure:Outstanding Claim, measure:Outstanding Fees, dimension:Broker Claim Number, dimension:Claim Status, dimension:Currency Code]
+- id: b-015
+  question: "What was the most recent movement date on any participation, and how many participations moved on that date?"
+  expected_sql: |
+    SELECT `Last Movement Date`, MEASURE(`Participation Count`) AS participation_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    GROUP BY ALL ORDER BY `Last Movement Date` DESC LIMIT 1
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_participations, measure:Participation Count, dimension:Last Movement Date]
+- id: b-016
+  question: "Loss year 2023: paid claims and paid fees by currency"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Paid Indemnity`) AS paid_indemnity, MEASURE(`Paid Fees`) AS paid_fees
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_participations
+    WHERE `Accident Year` = 2023
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_participations, measure:Paid Indemnity, measure:Paid Fees, dimension:Accident Year, dimension:Currency Code]
+
+# ---------------------------------------------------------------- policy_premium
+- id: b-017
+  question: "How many marine cargo policies are on the policy administration system?"
+  expected_sql: |
+    SELECT MEASURE(`Policy Count`) AS policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Policy Count]
+- id: b-018
+  question: "Total GWP by premium currency"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL ORDER BY `Currency Code`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Gross Written Premium, dimension:Currency Code]
+- id: b-019
+  question: "Written premium by year of account and currency"
+  expected_sql: |
+    SELECT `Underwriting Year`, `Currency Code`, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL ORDER BY `Underwriting Year`, `Currency Code`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Gross Written Premium, dimension:Underwriting Year, dimension:Currency Code]
+- id: b-020
+  question: "Number of policies incepting each month in 2024"
+  expected_sql: |
+    SELECT `Inception Month`, MEASURE(`Policy Count`) AS policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    WHERE `Underwriting Year` = 2024
+    GROUP BY ALL ORDER BY `Inception Month`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Policy Count, dimension:Inception Month, dimension:Underwriting Year]
+- id: b-021
+  question: "Which clients write the most premium? Show premium and policy count per client in each currency"
+  expected_sql: |
+    SELECT `Client Name`, `Currency Code`, MEASURE(`Gross Written Premium`) AS gross_written_premium, MEASURE(`Policy Count`) AS policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL ORDER BY gross_written_premium DESC
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Gross Written Premium, measure:Policy Count, dimension:Client Name, dimension:Currency Code]
+- id: b-022
+  question: "Top 10 assureds by gross premium for underwriting year 2025"
+  expected_sql: |
+    SELECT `Insured Name`, `Currency Code`, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    WHERE `Underwriting Year` = 2025
+    GROUP BY ALL ORDER BY gross_written_premium DESC LIMIT 10
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Gross Written Premium, dimension:Insured Name, dimension:Currency Code, dimension:Underwriting Year]
+- id: b-023
+  question: "What is the average premium per policy by underwriting year?"
+  expected_sql: |
+    SELECT `Underwriting Year`, `Currency Code`, MEASURE(`Average Premium per Policy`) AS average_premium_per_policy
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL ORDER BY `Underwriting Year`, `Currency Code`
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Average Premium per Policy, dimension:Underwriting Year, dimension:Currency Code]
+- id: b-024
+  question: "What is our average written line across all policies?"
+  expected_sql: |
+    SELECT MEASURE(`Average Line Share Pct`) AS average_line_share_pct
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Average Line Share Pct]
+- id: b-025
+  question: "How many policies do we have at each hereto line share percentage?"
+  expected_sql: |
+    SELECT `Line Share Pct`, MEASURE(`Policy Count`) AS policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL ORDER BY `Line Share Pct`
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Policy Count, dimension:Line Share Pct]
+- id: b-026
+  question: "Premium and policy count by class of risk covered"
+  expected_sql: |
+    SELECT `Risk Covered`, `Currency Code`, MEASURE(`Policy Count`) AS policy_count, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL ORDER BY `Risk Covered`
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Policy Count, measure:Gross Written Premium, dimension:Risk Covered, dimension:Currency Code]
+- id: b-027
+  question: "What premium was written on policy 91001M23, and when does it incept and expire?"
+  expected_sql: |
+    SELECT `Policy Number`, `Inception Date`, `Expiration Date`, `Currency Code`, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    WHERE `Policy Number` = '91001M23'
+    GROUP BY ALL
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Gross Written Premium, dimension:Policy Number, dimension:Inception Date, dimension:Expiration Date, dimension:Currency Code]
+- id: b-028
+  question: "How many policies expire during 2025, and what premium do they carry?"
+  expected_sql: |
+    SELECT `Currency Code`, MEASURE(`Policy Count`) AS policy_count, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    WHERE `Expiration Date` BETWEEN DATE'2025-01-01' AND DATE'2025-12-31'
+    GROUP BY ALL
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Policy Count, measure:Gross Written Premium, dimension:Expiration Date, dimension:Currency Code]
+- id: b-029
+  question: "Policies incepting on or after 1 January 2026 and their written premium"
+  expected_sql: |
+    SELECT `Policy Number`, `Inception Date`, `Currency Code`, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    WHERE `Inception Date` >= DATE'2026-01-01'
+    GROUP BY ALL ORDER BY `Policy Number`
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Gross Written Premium, dimension:Policy Number, dimension:Inception Date, dimension:Currency Code]
+- id: b-030
+  question: "Policies with zero or missing gross premium"
+  expected_sql: |
+    SELECT `Policy Number`, `Currency Code`, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL
+    HAVING COALESCE(MEASURE(`Gross Written Premium`), 0) = 0
+    ORDER BY `Policy Number`
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Gross Written Premium, dimension:Policy Number, dimension:Currency Code]
+- id: b-031
+  question: "For client WTW Brokers London, how many policies and how much premium per underwriting year?"
+  expected_sql: |
+    SELECT `Underwriting Year`, `Currency Code`, MEASURE(`Policy Count`) AS policy_count, MEASURE(`Gross Written Premium`) AS gross_written_premium
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    WHERE `Client Name` = 'WTW Brokers London'
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Policy Count, measure:Gross Written Premium, dimension:Client Name, dimension:Underwriting Year, dimension:Currency Code]
+- id: b-032
+  question: "Average premium per policy for each client"
+  expected_sql: |
+    SELECT `Client Name`, `Currency Code`, MEASURE(`Average Premium per Policy`) AS average_premium_per_policy
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_premium
+    GROUP BY ALL ORDER BY average_premium_per_policy DESC
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy_premium, measure:Average Premium per Policy, dimension:Client Name, dimension:Currency Code]
+
+# ---------------------------------------------------------------- policy_results
+- id: b-033
+  question: "What is the overall marine cargo loss ratio?"
+  expected_sql: |
+    SELECT MEASURE(`Loss Ratio`) AS loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_policy_results, measure:Loss Ratio, kpi:loss_ratio]
+- id: b-034
+  question: "Claims ratio by underwriting year"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Loss Ratio`) AS loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy_results, measure:Loss Ratio, dimension:Underwriting Year, kpi:loss_ratio]
+- id: b-035
+  question: "Paid loss ratio for each year of account"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Paid Loss Ratio`) AS paid_loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_policy_results, measure:Paid Loss Ratio, dimension:Underwriting Year, kpi:paid_loss_ratio]
+- id: b-036
+  question: "Break down USD incurred into paid and outstanding by client"
+  expected_sql: |
+    SELECT `Client Name`, MEASURE(`Paid Loss USD`) AS paid_loss_usd, MEASURE(`Outstanding Loss USD`) AS outstanding_loss_usd, MEASURE(`Incurred Loss USD`) AS incurred_loss_usd
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY incurred_loss_usd DESC
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_results, measure:Paid Loss USD, measure:Outstanding Loss USD, measure:Incurred Loss USD, dimension:Client Name]
+- id: b-037
+  question: "How much are we still holding in case reserves, in dollars, by underwriting year?"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Outstanding Loss USD`) AS outstanding_loss_usd
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy_results, measure:Outstanding Loss USD, dimension:Underwriting Year]
+- id: b-038
+  question: "Total premium in USD and number of policies by client"
+  expected_sql: |
+    SELECT `Client Name`, MEASURE(`Gross Written Premium USD`) AS gross_written_premium_usd, MEASURE(`Policy Count`) AS policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY gross_written_premium_usd DESC
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_results, measure:Gross Written Premium USD, measure:Policy Count, dimension:Client Name]
+- id: b-039
+  question: "Average claim size in USD by underwriting year"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Claim Severity USD`) AS claim_severity_usd
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy_results, measure:Claim Severity USD, dimension:Underwriting Year, kpi:claim_severity]
+- id: b-040
+  question: "How many claims per policy do we see for each client?"
+  expected_sql: |
+    SELECT `Client Name`, MEASURE(`Claim Frequency`) AS claim_frequency, MEASURE(`Claim Count`) AS claim_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY claim_frequency DESC
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy_results, measure:Claim Frequency, measure:Claim Count, dimension:Client Name, kpi:claim_frequency]
+- id: b-041
+  question: "How many policies had no claims at all in each underwriting year?"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Nil Claim Policy Count`) AS nil_claim_policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy_results, measure:Nil Claim Policy Count, dimension:Underwriting Year]
+- id: b-042
+  question: "Loss ratio for policies with claims versus claim-free policies"
+  expected_sql: |
+    SELECT `Has Claims`, MEASURE(`Policy Count`) AS policy_count, MEASURE(`Gross Written Premium USD`) AS gross_written_premium_usd, MEASURE(`Loss Ratio`) AS loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Has Claims`
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_results, measure:Policy Count, measure:Gross Written Premium USD, measure:Loss Ratio, dimension:Has Claims]
+- id: b-043
+  question: "Which five insureds have the highest gross incurred losses in USD?"
+  expected_sql: |
+    SELECT `Insured Name`, MEASURE(`Incurred Loss USD`) AS incurred_loss_usd
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY incurred_loss_usd DESC LIMIT 5
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_results, measure:Incurred Loss USD, dimension:Insured Name]
+- id: b-044
+  question: "Loss ratio and incurred for policy 91001M21"
+  expected_sql: |
+    SELECT `Policy Number`, MEASURE(`Incurred Loss USD`) AS incurred_loss_usd, MEASURE(`Loss Ratio`) AS loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    WHERE `Policy Number` = '91001M21'
+    GROUP BY ALL
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy_results, measure:Incurred Loss USD, measure:Loss Ratio, dimension:Policy Number]
+- id: b-045
+  question: "Gross incurred loss in USD by month of policy inception for 2023 policies"
+  expected_sql: |
+    SELECT `Inception Month`, MEASURE(`Incurred Loss USD`) AS incurred_loss_usd
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    WHERE `Policy Inception Date` BETWEEN DATE'2023-01-01' AND DATE'2023-12-31'
+    GROUP BY ALL ORDER BY `Inception Month`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_policy_results, measure:Incurred Loss USD, dimension:Inception Month, dimension:Policy Inception Date]
+- id: b-046
+  question: "What is the as at date of the loss figures and which FX rate type was used to convert to USD?"
+  expected_sql: |
+    SELECT `Valuation Date`, `FX Rate Type`, MEASURE(`Policy Count`) AS policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Valuation Date`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy_results, measure:Policy Count, dimension:Valuation Date, dimension:FX Rate Type]
+- id: b-047
+  question: "Loss ratio for policies that expired before 2025, by class of risk"
+  expected_sql: |
+    SELECT `Risk Covered`, MEASURE(`Loss Ratio`) AS loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    WHERE `Policy Expiration Date` < DATE'2025-01-01'
+    GROUP BY ALL ORDER BY `Risk Covered`
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy_results, measure:Loss Ratio, dimension:Risk Covered, dimension:Policy Expiration Date]
+- id: b-048
+  question: "Loss ratio by hereto line share"
+  expected_sql: |
+    SELECT `Line Share Pct`, MEASURE(`Loss Ratio`) AS loss_ratio, MEASURE(`Policy Count`) AS policy_count
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Line Share Pct`
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy_results, measure:Loss Ratio, measure:Policy Count, dimension:Line Share Pct]
+- id: b-049
+  question: "Underwriting year 2026 loss ratio, where policies have little or no premium earned yet"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Gross Written Premium USD`) AS gross_written_premium_usd, MEASURE(`Incurred Loss USD`) AS incurred_loss_usd, MEASURE(`Loss Ratio`) AS loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    WHERE `Underwriting Year` = 2026
+    GROUP BY ALL
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy_results, measure:Gross Written Premium USD, measure:Incurred Loss USD, measure:Loss Ratio, dimension:Underwriting Year]
+- id: b-050
+  question: "Total paid losses in dollars for client Various"
+  expected_sql: |
+    SELECT MEASURE(`Paid Loss USD`) AS paid_loss_usd
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    WHERE `Client Name` = 'Various'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy_results, measure:Paid Loss USD, dimension:Client Name]
+- id: b-051
+  question: "Paid and incurred loss ratios side by side for underwriting years 2021 to 2025"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Paid Loss Ratio`) AS paid_loss_ratio, MEASURE(`Loss Ratio`) AS loss_ratio
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    WHERE `Underwriting Year` BETWEEN 2021 AND 2025
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy_results, measure:Paid Loss Ratio, measure:Loss Ratio, dimension:Underwriting Year]
+- id: b-052
+  question: "Number of claims and claim frequency by underwriting year"
+  expected_sql: |
+    SELECT `Underwriting Year`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Claim Frequency`) AS claim_frequency
+    FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results
+    GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_policy_results, measure:Claim Count, measure:Claim Frequency, dimension:Underwriting Year]

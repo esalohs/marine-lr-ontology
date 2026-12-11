@@ -2,6 +2,9 @@
 
 One line per build session summary, newest first. Maintained by the wave integrator.
 
+* 2026-12-11 | wave 6 | session 10c | [Benchmark Questions: Cross-View](2026-12-11_w6-10c-benchmark-cross-view.md) | edit | pass (run 664960458259955)
+* 2026-12-11 | wave 6 | session 10b | [Benchmark Questions: View Group B](2026-12-11_w6-10b-benchmark-group-b.md) | edit | pass (run 664960458259955)
+* 2026-12-11 | wave 6 | session 10a | [Benchmark Questions: View Group A](2026-12-11_w6-10a-benchmark-group-a.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 5 | session 09 | [Genie Agent Deployment & Probe](2026-12-11_w5-09-agent-deployment.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 4 | session 08 | [Genie Agent Curation](2026-12-11_w4-08-agent-curation.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 4 | session 07 | [UC Pages Registration](2026-12-11_w4-07-uc-pages.md) | edit | pass (run 664960458259955)
