@@ -1,0 +1,32 @@
+domains:
+- name: marine_cargo_loss_ratio
+  description: Marine cargo policies, conveyance-grouped claims and participations,
+    recoveries and premium, measured as incurred loss over premium on gross/net and
+    deposit/adjusted bases.
+  subdomains:
+  - name: claims
+    description: Claims, participations and financial movements by claim, carrier
+      share and currency; recoveries.
+    metric_views:
+    - mv_marine_cargo_loss_ratio_claims_financials
+    - mv_marine_cargo_loss_ratio_participations
+    agent: marine_cargo_loss_ratio_agent
+  - name: data_quality
+    description: Contract, reconciliation test and report-parse results that certify
+      the published tables.
+    metric_views:
+    - mv_marine_cargo_loss_ratio_data_quality
+    agent: marine_cargo_loss_ratio_agent
+  - name: loss_ratio
+    description: Policy-level and portfolio loss ratio results at a valuation date
+      (incurred, paid, premium in reporting currency) and claim lines.
+    metric_views:
+    - mv_marine_cargo_loss_ratio_claim_lines
+    - mv_marine_cargo_loss_ratio_policy_results
+    agent: marine_cargo_loss_ratio_agent
+  - name: underwriting
+    description: Policies and gross written premium (open covers, deposit vs adjusted
+      premium, line share).
+    metric_views:
+    - mv_marine_cargo_loss_ratio_policy_premium
+    agent: marine_cargo_loss_ratio_agent
