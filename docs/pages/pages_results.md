@@ -6,6 +6,8 @@ Result: 30 terms, 30 created, 0 updated, 0 unchanged, 0 errors. All pages are `D
 
 Verification: listing the domain returned 30 pages, all 30 created ids among them; `get_page` on each confirmed title = term, domain = configured domain, state `DRAFT`; a second dry run reported 30 `unchanged` (idempotent).
 
+Tuning update (session 13, iteration 2, 2026-12-11): `Reporting Currency Conversion` (3d71394f-9910-4a3f-b817-667a2d066c99) updated (synonyms, body: USD-denominated vs USD-converted rule) with `only_ids` set to that page, status DRAFT; a follow-up dry run reported it `unchanged`.
+
 Note: a same-title `Earned Premium` page exists in another domain (id 4fc9f7c1-2b84-48f5-a493-eac360d42973). It was not touched; this domain has its own page.
 
 | Term | Action | Page id | Status | Domain / subdomain | Error |

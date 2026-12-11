@@ -31,7 +31,7 @@ dimensions:
     comment: "Class of risk covered (marine cargo)"
   - name: Policy Inception Date
     expr: source.policy_inception
-    comment: "Policy inception date"
+    comment: "Policy inception date (a day). For month-of-inception buckets use Inception Month, not a truncation of this date"
     format:
       type: date
       date_format: year_month_day
@@ -50,6 +50,7 @@ dimensions:
       - UW year
   - name: Inception Month
     expr: DATE_TRUNC('MONTH', source.policy_inception)
+    display_name: Policy Inception Month
     comment: "Month of policy inception"
     synonyms:
       - month of inception

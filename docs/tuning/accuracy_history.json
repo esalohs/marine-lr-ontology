@@ -107,5 +107,89 @@
       "correct": 77,
       "n": 110
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "Reporting Currency Conversion term + DRAFT UC Page 3d71394f: USD-denominated vs USD-converted rule, synonyms USD-converted/USD-denominated/in USD",
+        "questions": [
+          "a-031",
+          "b-022"
+        ],
+        "step": 8,
+        "view": "glossary"
+      },
+      {
+        "change": "comment Net Incurred Amount: return gross, recovered and net together",
+        "questions": [
+          "x-004"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claims_financials"
+      },
+      {
+        "change": "comment Claim Line Count: only for how many lines; list lines with Settled/Outstanding",
+        "questions": [
+          "a-013"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_lines"
+      },
+      {
+        "change": "comments view + Underwriting Year: native measures returned per Currency Code with policy_results",
+        "questions": [
+          "x-003"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_lines"
+      },
+      {
+        "change": "comment Policy Inception Date: use Inception Month for month buckets",
+        "questions": [
+          "x-022"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_policy_results"
+      },
+      {
+        "change": "display_name Policy Inception Month on Inception Month",
+        "questions": [
+          "x-022"
+        ],
+        "step": 3,
+        "view": "mv_marine_cargo_loss_ratio_policy_results, mv_marine_cargo_loss_ratio_policy_premium"
+      },
+      {
+        "change": "Pass Rate TRY_DIVIDE + comment + synonyms success rate, pass rate",
+        "questions": [
+          "a-042"
+        ],
+        "step": 5,
+        "view": "mv_marine_cargo_loss_ratio_data_quality"
+      },
+      {
+        "change": "example SQL 75a541c8: policy_results by Underwriting Year LEFT JOIN claim_lines by year + currency",
+        "questions": [
+          "x-002",
+          "x-016"
+        ],
+        "step": 10,
+        "view": "agent"
+      }
+    ],
+    "eval_run_id": "01f1f598616d132ca44573fda1ed354f",
+    "holdout": {
+      "accuracy": 0.75,
+      "correct": 24,
+      "n": 32
+    },
+    "iteration": 2,
+    "label": "iteration_02",
+    "started_at": "2026-12-11T19:23:44+00:00",
+    "tuning": {
+      "accuracy": 0.7727272727272727,
+      "correct": 85,
+      "n": 110
+    }
   }
 ]

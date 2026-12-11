@@ -55,6 +55,7 @@ dimensions:
       - year of account
   - name: Inception Month
     expr: DATE_TRUNC('MONTH', source.inception)
+    display_name: Policy Inception Month
     comment: "Month of policy inception"
   - name: Line Share Pct
     expr: source.hereto_share_pct

@@ -136,7 +136,7 @@ measures:
       - subrogation
   - name: Net Incurred Amount
     expr: SUM(source.incurred_total - source.recovered_total)
-    comment: "Net incurred = gross incurred minus recoveries, native currency; equals gross while recoveries are 0"
+    comment: "Net incurred = gross incurred minus recoveries, native currency; equals gross while recoveries are 0. For a gross vs net-of-recoveries comparison, return Gross Incurred Amount, Recovered Amount and Net Incurred Amount together"
     synonyms:
       - net incurred
   - name: Open Claim Count

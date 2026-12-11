@@ -36,7 +36,10 @@ measures:
     expr: COUNT(1) FILTER (WHERE source.passed = false)
     comment: "Number of assertions that failed"
   - name: Pass Rate
-    expr: MEASURE(`Passed Assertion Count`) / MEASURE(`Assertion Count`)
-    comment: "Fraction 0-1 of assertions that passed"
+    expr: TRY_DIVIDE(MEASURE(`Passed Assertion Count`), MEASURE(`Assertion Count`))
+    comment: "Fraction 0-1 of assertions that passed; use this measure for success rate or pass rate (do not recompute it from the counts)"
+    synonyms:
+      - success rate
+      - pass rate
     format:
       type: percentage

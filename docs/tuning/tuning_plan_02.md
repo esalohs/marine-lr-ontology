@@ -2,6 +2,7 @@
 
 Written by: iteration 1 (session 12, 2026-12-11), from the tuning-split failures of eval run `01f1f590bda01dc897a46530a99a8847` (see `iterations/01.md`).
 Applied by: iteration 2 (session 13).
+Status: **APPLIED** 2026-12-11 by session 13 (build run 664960458259955). Eval run `01f1f598616d132ca44573fda1ed354f`: tuning 85/110 (77.3%, +7.3 pp). See `iterations/02.md`.
 Rule: MV-first (ladder steps 1-8 before 9-10). Holdout: numbers only (23/32); no holdout question is cited here.
 
 Iteration 1 tuning split: 77/110 correct (70.0%), +1.8 pp over baseline. 33 tuning-split failures, each classified below with exactly one category and one ladder step.
@@ -14,34 +15,34 @@ Triage method: Genie's SQL from the iteration 1 eval was read next to `expected_
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 1 | a-031 | Ambiguity | 8 glossary | Steps 1 (comments, iteration 1) did not move Genie off policy_results `Incurred Loss USD`; steps 2-3 would only reshuffle the same "gross incurred" synonym both views legitimately carry. Add glossary term "USD-denominated vs USD-converted" in docs/semantics (+ draft UC Page update): "in USD" on claim-financial questions means native USD rows (`Currency Code = 'USD'`); FX-converted USD is policy_results | Genie filters claims_financials on Currency Code | planned | |
-| 2 | x-004 | Ambiguity | 1 comment | (Inferred from a truncated excerpt.) Comment on `Net Incurred Amount`: a gross vs net-of-recoveries comparison shows `Gross Incurred Amount`, `Recovered Amount` and `Net Incurred Amount` together | Recovered column returned | planned | |
+| 1 | a-031 | Ambiguity | 8 glossary | Steps 1 (comments, iteration 1) did not move Genie off policy_results `Incurred Loss USD`; steps 2-3 would only reshuffle the same "gross incurred" synonym both views legitimately carry. Add glossary term "USD-denominated vs USD-converted" in docs/semantics (+ draft UC Page update): "in USD" on claim-financial questions means native USD rows (`Currency Code = 'USD'`); FX-converted USD is policy_results | Genie filters claims_financials on Currency Code | applied | Applied as an update of the existing Reporting Currency Conversion term + DRAFT page 3d71394f (session approval covers updating pages this run created, not new pages). a-031 and b-022 still fail: Genie keeps policy_results USD measures |
+| 2 | x-004 | Ambiguity | 1 comment | (Inferred from a truncated excerpt.) Comment on `Net Incurred Amount`: a gross vs net-of-recoveries comparison shows `Gross Incurred Amount`, `Recovered Amount` and `Net Incurred Amount` together | Recovered column returned | applied | x-004 fixed (full Genie SQL re-read first: Recovered Amount was missing, as inferred) |
 
 ### mv_marine_cargo_loss_ratio_claim_lines
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 3 | a-013 | Ambiguity | 1 comment | View comment (iteration 1) moved Genie to claim_lines but it still returns `Claim Line Count`. Put the rule on the measure itself: `Claim Line Count` comment "only for 'how many lines'; to list claim lines show Settled Amount and Outstanding Amount" | Genie returns amounts | planned | |
-| 4 | x-003 | Filter / edge | 1 comment | Extra Interest filter is gone after iteration 1, but Genie still does not group GA incurred by currency. Add to the view comment and `Underwriting Year` comment: native measures are always returned with `Currency Code` when combined with policy_results | GA years returned per currency | planned | |
+| 3 | a-013 | Ambiguity | 1 comment | View comment (iteration 1) moved Genie to claim_lines but it still returns `Claim Line Count`. Put the rule on the measure itself: `Claim Line Count` comment "only for 'how many lines'; to list claim lines show Settled Amount and Outstanding Amount" | Genie returns amounts | applied | a-013 fixed |
+| 4 | x-003 | Filter / edge | 1 comment | Extra Interest filter is gone after iteration 1, but Genie still does not group GA incurred by currency. Add to the view comment and `Underwriting Year` comment: native measures are always returned with `Currency Code` when combined with policy_results | GA years returned per currency | applied | x-003 fixed |
 
 ### mv_marine_cargo_loss_ratio_policy_premium
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 5 | b-022 | Ambiguity | 8 glossary | Same root cause as #1 for premium: Genie used policy_results `Insured Name` + USD premium. Covered by the same glossary term ("gross premium" without "USD" = native premium in policy_premium) | Genie ranks policy_premium Insured Name by native GWP | planned | |
-| 6 | x-022 | Synonym gap | 3 display_name | Synonyms on `Inception Month` (iteration 1) did not stop Genie truncating `Policy Inception Date` in policy_results. Add comment on policy_results `Policy Inception Date`: "for month buckets use Inception Month" (step 1 on the date field), and consider display_name "Policy Inception Month" for Inception Month in both views | Month dimension used | planned | |
+| 5 | b-022 | Ambiguity | 8 glossary | Same root cause as #1 for premium: Genie used policy_results `Insured Name` + USD premium. Covered by the same glossary term ("gross premium" without "USD" = native premium in policy_premium) | Genie ranks policy_premium Insured Name by native GWP | applied | Same glossary change as #1; b-022 still fails (policy_results Gross Written Premium USD) |
+| 6 | x-022 | Synonym gap | 3 display_name | Synonyms on `Inception Month` (iteration 1) did not stop Genie truncating `Policy Inception Date` in policy_results. Add comment on policy_results `Policy Inception Date`: "for month buckets use Inception Month" (step 1 on the date field), and consider display_name "Policy Inception Month" for Inception Month in both views | Month dimension used | applied | Comment on Policy Inception Date + display_name Policy Inception Month in both views. Genie now uses Inception Month, but x-022 still fails: USD premium from policy_results instead of native premium by currency |
 
 ### mv_marine_cargo_loss_ratio_data_quality
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 7 | a-042 | Unit / format | 5 expression | Genie computed `100 * try_divide(Passed, Assertion)` instead of `Pass Rate`. Switch `Pass Rate` to `TRY_DIVIDE` (carried note from plan 01, session 10a: plain `/` fails on empty slices) and add a comment "fraction 0-1; use this measure for success rate / pass rate" plus synonym "success rate" | Genie uses `Pass Rate` | planned | |
+| 7 | a-042 | Unit / format | 5 expression | Genie computed `100 * try_divide(Passed, Assertion)` instead of `Pass Rate`. Switch `Pass Rate` to `TRY_DIVIDE` (carried note from plan 01, session 10a: plain `/` fails on empty slices) and add a comment "fraction 0-1; use this measure for success rate / pass rate" plus synonym "success rate" | Genie uses `Pass Rate` | applied | a-042 fixed. a-039 (same view, Assertion Count) regressed; triaged in plan 03 |
 
 ### Agent (steps 9-10, exhaustion record required)
 
 | # | Question ids | Category | Ladder step | Change | Exhaustion record | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 8 | x-002, x-016 | Join issue | 10 example SQL | One example SQL for "policy_results by Underwriting Year next to claim_lines by currency": start from policy_results, LEFT JOIN claim_lines aggregated by Underwriting Year + Currency Code, no IS NOT NULL on the year | see records below | planned | |
+| 8 | x-002, x-016 | Join issue | 10 example SQL | One example SQL for "policy_results by Underwriting Year next to claim_lines by currency": start from policy_results, LEFT JOIN claim_lines aggregated by Underwriting Year + Currency Code, no IS NOT NULL on the year | see records below | applied | Example SQL 75a541c8 (loss ratio by year next to claim-line outstanding by currency; not a benchmark copy). x-002 and x-016 fixed |
 
 ## Exhaustion records
 

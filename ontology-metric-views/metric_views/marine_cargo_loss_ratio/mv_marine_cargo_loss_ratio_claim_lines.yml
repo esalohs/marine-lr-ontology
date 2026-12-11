@@ -5,7 +5,7 @@
 # Policy and claim attributes are denormalized on the line, so no joins are needed.
 # Literal schema: sources span three schemas of the source catalog (MV004 warning, see session 05 summary).
 version: 1.1
-comment: "Marine cargo claim lines from the claims statistics report: settled and outstanding amounts in native currency by claim, kind (Claim or Fee), interest (cargo, expenses, general average) and currency. Sum amounts only within one currency. General average is tracked as its own population via interest = 'general average' (candidate rule, unconfirmed). 'Claim lines for a policy' means the settled and outstanding amounts per claim, Line Kind, Interest and Currency Code; use Claim Line Count only for 'how many lines'."
+comment: "Marine cargo claim lines from the claims statistics report: settled and outstanding amounts in native currency by claim, kind (Claim or Fee), interest (cargo, expenses, general average) and currency. Sum amounts only within one currency. General average is tracked as its own population via interest = 'general average' (candidate rule, unconfirmed). 'Claim lines for a policy' means the settled and outstanding amounts per claim, Line Kind, Interest and Currency Code; use Claim Line Count only for 'how many lines'. When combined with mv_marine_cargo_loss_ratio_policy_results, native-currency measures here are always returned per Currency Code (never summed across currencies)."
 
 source: ${source_catalog}.published.claims_stats_claim_lines
 
@@ -31,7 +31,7 @@ dimensions:
     comment: "Named insured on the policy"
   - name: Underwriting Year
     expr: YEAR(source.policy_inception)
-    comment: "Underwriting (policy) year: calendar year of policy inception. Lines without a matched policy year still count: do not add IS NOT NULL filters on it when lining up with mv_marine_cargo_loss_ratio_policy_results"
+    comment: "Underwriting (policy) year: calendar year of policy inception. Lines without a matched policy year still count: do not add IS NOT NULL filters on it when lining up with mv_marine_cargo_loss_ratio_policy_results. Native measures by Underwriting Year (e.g. General Average Incurred Amount) are always grouped by Currency Code as well"
     synonyms:
       - policy year
       - year of account
@@ -78,7 +78,7 @@ dimensions:
 measures:
   - name: Claim Line Count
     expr: COUNT(1)
-    comment: "Number of claim lines (claim x kind x interest x currency)"
+    comment: "Number of claim lines (claim x kind x interest x currency). Use only for 'how many lines'; to list or show claim lines, return Settled Amount and Outstanding Amount instead"
   - name: Claim Count
     expr: COUNT(DISTINCT source.broker_claim_number)
     comment: "Distinct claims (broker claim references)"

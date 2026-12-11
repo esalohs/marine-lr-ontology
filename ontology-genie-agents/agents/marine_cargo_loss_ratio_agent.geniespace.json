@@ -2499,6 +2499,27 @@
         ]
       },
       {
+        "id": "75a541c8d5524b03b63196d8e2b118a0",
+        "question": [
+          "By underwriting year, show the loss ratio next to the outstanding amounts on the claim lines in each currency"
+        ],
+        "sql": [
+          "WITH pr AS (",
+          "  SELECT `Underwriting Year`, MEASURE(`Loss Ratio`) AS loss_ratio",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_results",
+          "  GROUP BY ALL",
+          "),",
+          "cl AS (",
+          "  SELECT `Underwriting Year`, `Currency Code`, MEASURE(`Outstanding Amount`) AS outstanding_native",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_lines",
+          "  GROUP BY ALL",
+          ")",
+          "SELECT pr.`Underwriting Year`, pr.loss_ratio, cl.`Currency Code`, cl.outstanding_native",
+          "FROM pr LEFT JOIN cl ON pr.`Underwriting Year` = cl.`Underwriting Year`",
+          "ORDER BY pr.`Underwriting Year`, cl.`Currency Code`"
+        ]
+      },
+      {
         "id": "de655cc7f43355a5ad8fa286425556c4",
         "question": [
           "How did the loss ratio change versus the prior underwriting year?"

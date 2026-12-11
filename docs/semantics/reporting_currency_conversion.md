@@ -1,6 +1,6 @@
 ---
 term: Reporting Currency Conversion
-synonyms: [FX conversion, USD conversion]
+synonyms: [FX conversion, USD conversion, USD-converted, USD-denominated, in USD]
 domain: marine_cargo_loss_ratio
 subdomain: loss_ratio
 related_terms: [Loss Ratio, Incurred Loss]
@@ -13,6 +13,8 @@ Converting native-currency claim and premium amounts into one reporting currency
 ## Business context
 
 Amounts must not be summed across currencies without conversion.
+
+USD-denominated vs USD-converted: on claim-financial, claim-line and policy-premium questions, "in USD" or "USD claims" means the rows whose native currency is USD (filter Currency Code = 'USD'; no conversion). A plain "gross premium" or "gross incurred" without "USD" is the native-currency amount, returned with its Currency Code. FX-converted USD totals across all currencies (amount converted at the valuation date) exist only at policy grain in the loss ratio results (incurred_usd, gross_premium_usd).
 
 ## Data usage
 
