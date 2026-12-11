@@ -2,6 +2,7 @@
 
 One line per build session summary, newest first. Maintained by the wave integrator.
 
+* 2026-12-11 | wave 5 | session 09 | [Genie Agent Deployment & Probe](2026-12-11_w5-09-agent-deployment.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 4 | session 08 | [Genie Agent Curation](2026-12-11_w4-08-agent-curation.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 4 | session 07 | [UC Pages Registration](2026-12-11_w4-07-uc-pages.md) | edit | pass (run 664960458259955)
 * 2026-12-11 | wave 3 | session 06 | [Metric View Registration & Smoke Tests](2026-12-11_w3-06-metric-view-registration.md) | edit | pass (run 664960458259955)
