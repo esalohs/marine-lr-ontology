@@ -1,0 +1,184 @@
+# subdomain: loss_ratio
+# Policy-grain loss ratio results at the valuation date. One row of source = one policy
+# (claims_stats_policy_summary, 219 rows incl. 10 nil-claim policies). Amounts are already in USD
+# (fx_rate_type ECLIPSE at valuation_date). Source tables span three schemas of the source catalog,
+# so the schema is literal (MV004 warning, see session 05 summary); the catalog stays tokenized.
+version: 1.1
+comment: "Marine cargo policy-level loss ratio results in USD at the valuation date: gross written premium, paid, outstanding and reported incurred loss (paid + outstanding, no IBNR), claim counts. Loss ratios are recomputed as ratios of sums, never averaged per policy. Premium is gross written premium (proxy for earned premium; deposit vs final adjusted basis unconfirmed). Incurred is gross of recoveries (recoveries are 0 in this data)."
+
+source: ${source_catalog}.published.claims_stats_policy_summary
+
+dimensions:
+  - name: Policy Number
+    expr: source.policy_number
+    comment: "Policy number (open cover / certificate policy reference)"
+    synonyms:
+      - policy
+      - policy reference
+  - name: Client Name
+    expr: source.client_name
+    comment: "Client (assured group) on the policy"
+    synonyms:
+      - client
+      - assured
+  - name: Insured Name
+    expr: source.insured_name
+    comment: "Named insured on the policy"
+    synonyms:
+      - insured
+  - name: Risk Covered
+    expr: source.risk_covered
+    comment: "Class of risk covered (marine cargo)"
+  - name: Policy Inception Date
+    expr: source.policy_inception
+    comment: "Policy inception date"
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Policy Expiration Date
+    expr: source.policy_expiration
+    comment: "Policy expiration date"
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Underwriting Year
+    expr: YEAR(source.policy_inception)
+    comment: "Underwriting (policy) year: calendar year of policy inception"
+    synonyms:
+      - policy year
+      - year of account
+      - UW year
+  - name: Inception Month
+    expr: DATE_TRUNC('MONTH', source.policy_inception)
+    comment: "Month of policy inception"
+  - name: Valuation Date
+    expr: source.valuation_date
+    comment: "Date at which paid and outstanding amounts are valued"
+    synonyms:
+      - as at date
+      - evaluation date
+  - name: FX Rate Type
+    expr: source.fx_rate_type
+    comment: "FX rate type used to convert native amounts to USD (ECLIPSE)"
+  - name: Line Share Pct
+    expr: source.hereto_share_pct
+    comment: "Hereto (written line) share percentage of the subscription placement"
+    synonyms:
+      - line share
+      - hereto share
+  - name: Has Claims
+    expr: CASE WHEN source.claims_count > 0 THEN 'Yes' ELSE 'No' END
+    comment: "Yes when the policy has at least one claim; No for nil-claim policies"
+
+measures:
+  - name: Policy Count
+    expr: COUNT(1)
+    comment: "Number of policies, including nil-claim policies"
+    synonyms:
+      - number of policies
+  - name: Gross Written Premium USD
+    expr: SUM(source.gross_premium_usd)
+    comment: "Gross written premium in USD. Used as the loss ratio denominator (proxy for earned premium; no earned or deposit/adjustment split in the source)"
+    synonyms:
+      - premium
+      - GWP
+      - gross premium
+      - earned premium
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Paid Loss USD
+    expr: SUM(source.paid_usd)
+    comment: "Paid losses (indemnity + fees) in USD at the valuation date"
+    synonyms:
+      - paid
+      - settled
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Outstanding Loss USD
+    expr: SUM(source.outstanding_usd)
+    comment: "Outstanding case reserves in USD at the valuation date"
+    synonyms:
+      - outstanding
+      - case reserves
+      - OS
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Incurred Loss USD
+    expr: SUM(source.incurred_usd)
+    comment: "Reported incurred loss in USD = paid + outstanding, gross of recoveries, excluding IBNR"
+    synonyms:
+      - incurred
+      - incurred losses
+      - gross incurred
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Claim Count
+    expr: SUM(source.claims_count)
+    comment: "Number of claims (per conveyance broker claim reference) on the policies"
+    synonyms:
+      - number of claims
+      - claims
+  - name: Nil Claim Policy Count
+    expr: COUNT(1) FILTER (WHERE source.claims_count = 0)
+    comment: "Policies with no claims; they stay in the premium denominator"
+  - name: Loss Ratio
+    expr: MEASURE(`Incurred Loss USD`) / MEASURE(`Gross Written Premium USD`)
+    comment: "Gross incurred loss ratio as a fraction 0-1: sum of incurred USD over sum of gross written premium USD. Ratio of sums, never an average of per-policy ratios"
+    synonyms:
+      - LR
+      - incurred loss ratio
+      - gross loss ratio
+      - claims ratio
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 1
+  - name: Paid Loss Ratio
+    expr: MEASURE(`Paid Loss USD`) / MEASURE(`Gross Written Premium USD`)
+    comment: "Paid loss ratio as a fraction 0-1: paid USD over gross written premium USD"
+    synonyms:
+      - paid LR
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 1
+  - name: Claim Severity USD
+    expr: MEASURE(`Incurred Loss USD`) / NULLIF(MEASURE(`Claim Count`), 0)
+    comment: "Average incurred loss per claim in USD"
+    synonyms:
+      - severity
+      - average claim size
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Claim Frequency
+    expr: MEASURE(`Claim Count`) / MEASURE(`Policy Count`)
+    comment: "Claims per policy (proxy for frequency; exposure units such as declared values are not in the source)"
+    synonyms:
+      - frequency
+
+materialization:
+  mode: relaxed
+  schedule: every 6 hours
+  materialized_views:
+    - name: loss_ratio_by_year_client
+      type: aggregated
+      dimensions:
+        - Underwriting Year
+        - Client Name
+      measures:
+        - "*"
+      refresh_policy: auto
+      cluster_by:
+        auto: true

@@ -1,0 +1,160 @@
+# subdomain: claims
+# Claim financial detail grain. One row of source = one claim x participation x currency
+# (loss_claims_financial_detail, 447 rows, all is_current). Amounts in native currency (USD, GBP, EUR):
+# group by Currency Code before summing. No FX join: fx_rates is many_to_many on currency_code alone
+# (data_model_summary.md), so it is not joined here; USD totals live in mv_marine_cargo_loss_ratio_policy_results.
+# Literal schema: sources span three schemas of the source catalog (MV004 warning, see session 05 summary).
+version: 1.1
+comment: "Marine cargo claim financials at the current valuation: paid, outstanding, gross incurred, recoveries and net incurred per claim, participation and native currency, with claim, policy and insured-party attributes. Only current rows (is_current). Sum amounts only within one currency. Recoveries are 0 in this data, so gross and net incurred are equal."
+
+source: ${source_catalog}.published.loss_claims_financial_detail
+
+joins:
+  # verified: loss_claims_financial_detail -> loss_claims on claim_id = claim_id, orphan_rate 0.0000
+  - name: claim
+    source: ${source_catalog}.published.loss_claims
+    on: source.claim_id = claim.claim_id
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+    joins:
+      # verified: loss_claims -> claim_policy on claim_policy_id = claim_policy_id, orphan_rate 0.0000
+      - name: claim_policy
+        source: ${source_catalog}.published.claim_policy
+        on: claim.claim_policy_id = claim_policy.claim_policy_id
+        cardinality: many_to_one
+        rely:
+          at_most_one_match: true
+        joins:
+          # verified: claim_policy -> pas_policy on pas_policy_id = policy_id, orphan_rate 0.0000 (one_to_one)
+          - name: pas_policy
+            source: ${source_catalog}.raw.pas_policy
+            on: claim_policy.pas_policy_id = pas_policy.policy_id
+            cardinality: many_to_one
+            rely:
+              at_most_one_match: true
+      # verified: loss_claims -> client_party on client_party_id = party_id, orphan_rate 0.0000
+      - name: client_party
+        source: ${source_catalog}.raw.client_party
+        on: claim.client_party_id = client_party.party_id
+        cardinality: many_to_one
+        rely:
+          at_most_one_match: true
+
+filter: source.is_current = true
+
+dimensions:
+  - name: Currency Code
+    expr: source.currency_code
+    comment: "Native (original) currency of the amounts"
+    synonyms:
+      - currency
+  - name: Valued As Of
+    expr: source.valued_as_of
+    comment: "Valuation date of the financial row"
+    synonyms:
+      - valuation date
+  - name: Broker Claim Number
+    expr: claim.broker_claim_number
+    comment: "Broker claim reference; one claim per conveyance"
+    synonyms:
+      - claim number
+      - claim reference
+  - name: Claim Status
+    expr: claim.claim_status_code
+    comment: "Claim status (Open or Closed)"
+  - name: Accident Date
+    expr: claim.accident_date
+    comment: "Date of loss (accident date)"
+    synonyms:
+      - loss date
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Accident Year
+    expr: YEAR(claim.accident_date)
+    comment: "Accident year: calendar year of the accident date"
+    synonyms:
+      - loss year
+  - name: Is Litigation
+    expr: CASE WHEN claim.is_litigation THEN 'Yes' ELSE 'No' END
+    comment: "Yes when the claim is in litigation"
+  - name: Policy Number
+    expr: claim.claim_policy.policy_number
+    comment: "Policy number the claim attaches to"
+  - name: Underwriting Year
+    expr: YEAR(claim.claim_policy.pas_policy.inception)
+    comment: "Underwriting (policy) year: calendar year of policy inception"
+    synonyms:
+      - policy year
+      - year of account
+  - name: Client Name
+    expr: claim.claim_policy.pas_policy.client_name
+    comment: "Client (assured group) on the policy"
+    synonyms:
+      - client
+  - name: Insured Party Name
+    expr: claim.client_party.party_name
+    comment: "Insured party name on the claim (client party)"
+    synonyms:
+      - insured
+      - assured
+
+measures:
+  - name: Financial Row Count
+    expr: COUNT(1)
+    comment: "Number of current claim financial rows (claim x participation x currency)"
+  - name: Claim Count
+    expr: COUNT(DISTINCT source.claim_id)
+    comment: "Distinct claims with current financial rows"
+    synonyms:
+      - number of claims
+  - name: Paid Amount
+    expr: SUM(source.paid_total)
+    comment: "Paid total (claim + expense) in native currency; group by Currency Code"
+    synonyms:
+      - paid
+      - paid loss
+  - name: Outstanding Amount
+    expr: SUM(source.outstanding_total)
+    comment: "Outstanding case reserve total in native currency; group by Currency Code"
+    synonyms:
+      - outstanding
+      - case reserve
+  - name: Gross Incurred Amount
+    expr: SUM(source.incurred_total)
+    comment: "Gross incurred (paid + outstanding, before salvage/subrogation recoveries, no IBNR) in native currency; group by Currency Code"
+    synonyms:
+      - incurred
+      - gross incurred
+  - name: Recovered Amount
+    expr: SUM(source.recovered_total)
+    comment: "Salvage and subrogation recoveries in native currency (always 0 in this data)"
+    synonyms:
+      - recoveries
+      - salvage
+      - subrogation
+  - name: Net Incurred Amount
+    expr: SUM(source.incurred_total - source.recovered_total)
+    comment: "Net incurred = gross incurred minus recoveries, native currency; equals gross while recoveries are 0"
+    synonyms:
+      - net incurred
+  - name: Open Claim Count
+    expr: COUNT(DISTINCT source.claim_id) FILTER (WHERE claim.claim_status_code = 'Open')
+    comment: "Distinct claims with status Open"
+
+materialization:
+  mode: relaxed
+  schedule: every 6 hours
+  materialized_views:
+    - name: claims_financials_by_currency_status
+      type: aggregated
+      dimensions:
+        - Currency Code
+        - Claim Status
+        - Underwriting Year
+      measures:
+        - "*"
+      refresh_policy: auto
+      cluster_by:
+        auto: true

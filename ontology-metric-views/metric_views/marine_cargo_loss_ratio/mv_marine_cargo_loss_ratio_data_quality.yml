@@ -1,0 +1,42 @@
+# subdomain: data_quality
+# Test assertion grain. One row of source = one test run x category x scenario x assertion
+# (test_results, 2007 rows). Operational audit of the published tables, not a business KPI;
+# owner decision pending on whether agents expose it (docs/research/05_domain_subdomain_proposal.md).
+# Literal schema: sources span three schemas of the source catalog (MV004 warning, see session 05 summary).
+version: 1.1
+comment: "Reconciliation and fixture test results that certify the published marine cargo tables: assertion counts and pass rate by test run, category and scenario. Operational data quality only, not a business metric."
+
+source: ${source_catalog}.published.test_results
+
+dimensions:
+  - name: Test Run ID
+    expr: source.run_id
+    comment: "Identifier of the test run"
+  - name: Test Category
+    expr: source.category
+    comment: "Test category (fixture, negative_control, published, pdf)"
+  - name: Test Scenario
+    expr: source.scenario
+    comment: "Test scenario"
+  - name: Check Name
+    expr: source.check_name
+    comment: "Assertion name"
+  - name: Tested Date
+    expr: CAST(source.tested_at AS DATE)
+    comment: "Date the test ran"
+
+measures:
+  - name: Assertion Count
+    expr: COUNT(1)
+    comment: "Number of test assertions"
+  - name: Passed Assertion Count
+    expr: COUNT(1) FILTER (WHERE source.passed = true)
+    comment: "Number of assertions that passed"
+  - name: Failed Assertion Count
+    expr: COUNT(1) FILTER (WHERE source.passed = false)
+    comment: "Number of assertions that failed"
+  - name: Pass Rate
+    expr: MEASURE(`Passed Assertion Count`) / MEASURE(`Assertion Count`)
+    comment: "Fraction 0-1 of assertions that passed"
+    format:
+      type: percentage

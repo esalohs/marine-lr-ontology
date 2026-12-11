@@ -1,0 +1,38 @@
+[
+  {
+    "name": "mv_marine_cargo_loss_ratio_claim_lines",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claim_lines.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "loss_ratio"
+  },
+  {
+    "name": "mv_marine_cargo_loss_ratio_claims_financials",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims_financials.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "claims"
+  },
+  {
+    "name": "mv_marine_cargo_loss_ratio_data_quality",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_data_quality.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "data_quality"
+  },
+  {
+    "name": "mv_marine_cargo_loss_ratio_participations",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_participations.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "claims"
+  },
+  {
+    "name": "mv_marine_cargo_loss_ratio_policy_premium",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_premium.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "underwriting"
+  },
+  {
+    "name": "mv_marine_cargo_loss_ratio_policy_results",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_results.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "loss_ratio"
+  }
+]

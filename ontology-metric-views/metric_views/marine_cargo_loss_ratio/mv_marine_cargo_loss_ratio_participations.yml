@@ -1,0 +1,81 @@
+# subdomain: claims
+# Claim participation grain. One row of source = one claim participation balance rebuilt from Eclipse
+# movements (int__eclipse_participations_rebuilt, 447 rows). Use this, not the signed raw/staged
+# Eclipse movement rows, for balances. Amounts in native currency: group by Currency Code.
+# Literal schema: sources span three schemas of the source catalog (MV004 warning, see session 05 summary).
+version: 1.1
+comment: "Marine cargo claim participations rebuilt from Eclipse loss movements: paid indemnity, paid fees, outstanding claim and outstanding fees per participation in native currency. Sum amounts only within one currency. Whether amounts are 100% or the carrier's line share is unconfirmed."
+
+source: ${source_catalog}.transform.int__eclipse_participations_rebuilt
+
+joins:
+  # verified: int__eclipse_participations_rebuilt -> loss_claims on broker_claim_number = broker_claim_number, orphan_rate 0.0000
+  - name: claim
+    source: ${source_catalog}.published.loss_claims
+    on: source.broker_claim_number = claim.broker_claim_number
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+
+dimensions:
+  - name: Participation ID
+    expr: source.part_id
+    comment: "Eclipse participation identifier (carrier line on the claim)"
+  - name: Broker Claim Number
+    expr: source.broker_claim_number
+    comment: "Broker claim reference; one claim per conveyance"
+    synonyms:
+      - claim number
+      - claim reference
+  - name: Policy Number
+    expr: source.policy_number
+    comment: "Policy number the claim attaches to"
+  - name: Currency Code
+    expr: source.currency_code
+    comment: "Native (original) currency of the amounts"
+    synonyms:
+      - currency
+  - name: Last Movement Date
+    expr: source.movement_date
+    comment: "Date of the latest Eclipse movement in the rebuilt balance"
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Last Movement Month
+    expr: DATE_TRUNC('MONTH', source.movement_date)
+    comment: "Month of the latest Eclipse movement"
+  - name: Claim Status
+    expr: claim.claim_status_code
+    comment: "Claim status (Open or Closed)"
+  - name: Accident Year
+    expr: YEAR(claim.accident_date)
+    comment: "Accident year: calendar year of the accident date"
+    synonyms:
+      - loss year
+
+measures:
+  - name: Participation Count
+    expr: COUNT(1)
+    comment: "Number of claim participations"
+  - name: Claim Count
+    expr: COUNT(DISTINCT source.broker_claim_number)
+    comment: "Distinct claims (broker claim references)"
+  - name: Paid Indemnity
+    expr: SUM(source.paid_indemnity)
+    comment: "Paid indemnity in native currency; group by Currency Code"
+    synonyms:
+      - paid claim
+  - name: Paid Fees
+    expr: SUM(source.paid_fees)
+    comment: "Paid fees (surveyor/adjuster) in native currency; group by Currency Code"
+  - name: Outstanding Claim
+    expr: SUM(source.outstanding_claim)
+    comment: "Outstanding indemnity reserve in native currency; group by Currency Code"
+  - name: Outstanding Fees
+    expr: SUM(source.outstanding_fees)
+    comment: "Outstanding fee reserve in native currency; group by Currency Code"
+  - name: Participation Incurred
+    expr: SUM(source.paid_indemnity + source.paid_fees + source.outstanding_claim + source.outstanding_fees)
+    comment: "Incurred = paid indemnity + paid fees + outstanding claim + outstanding fees, native currency, gross of recoveries; group by Currency Code"
+    synonyms:
+      - incurred

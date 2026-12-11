@@ -1,0 +1,108 @@
+# subdomain: loss_ratio
+# Claim-line grain. One row of source = one claim x kind (Claim/Fee) x interest x currency
+# (claims_stats_claim_lines, 449 rows). Amounts are in native currency (USD, GBP, EUR): group by
+# Currency Code before summing; USD totals live in mv_marine_cargo_loss_ratio_policy_results.
+# Policy and claim attributes are denormalized on the line, so no joins are needed.
+# Literal schema: sources span three schemas of the source catalog (MV004 warning, see session 05 summary).
+version: 1.1
+comment: "Marine cargo claim lines from the claims statistics report: settled and outstanding amounts in native currency by claim, kind (Claim or Fee), interest (cargo, expenses, general average) and currency. Sum amounts only within one currency. General average is tracked as its own population via interest = 'general average' (candidate rule, unconfirmed)."
+
+source: ${source_catalog}.published.claims_stats_claim_lines
+
+dimensions:
+  - name: Broker Claim Number
+    expr: source.broker_claim_number
+    comment: "Broker claim reference; one claim per conveyance"
+    synonyms:
+      - claim number
+      - claim reference
+      - UCR
+  - name: Policy Number
+    expr: source.policy_number
+    comment: "Policy number the claim attaches to"
+  - name: Client Name
+    expr: source.client_name
+    comment: "Client (assured group) on the policy"
+    synonyms:
+      - client
+      - assured
+  - name: Insured Name
+    expr: source.insured_name
+    comment: "Named insured on the policy"
+  - name: Underwriting Year
+    expr: YEAR(source.policy_inception)
+    comment: "Underwriting (policy) year: calendar year of policy inception"
+    synonyms:
+      - policy year
+      - year of account
+  - name: Loss Date
+    expr: source.loss_date
+    comment: "Date of loss"
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Accident Year
+    expr: YEAR(source.loss_date)
+    comment: "Accident year: calendar year of the loss date"
+    synonyms:
+      - loss year
+      - occurrence year
+  - name: Claim Status
+    expr: source.claim_status
+    comment: "Claim status (Open or Closed)"
+  - name: Line Kind
+    expr: source.kind
+    comment: "Line kind: Claim (indemnity) or Fee (adjuster/surveyor fees)"
+    synonyms:
+      - kind
+  - name: Interest
+    expr: source.interest
+    comment: "Interest of the line: cargo, expenses or general average"
+  - name: Is General Average
+    expr: CASE WHEN source.interest = 'general average' THEN 'Yes' ELSE 'No' END
+    comment: "Yes for general average lines (interest = 'general average'); candidate rule pending owner confirmation"
+    synonyms:
+      - GA
+  - name: Currency Code
+    expr: source.currency_code
+    comment: "Native (original) currency of the amounts"
+    synonyms:
+      - currency
+  - name: Loss Location
+    expr: source.location
+    comment: "Location of the loss (conveyance or storage location)"
+
+measures:
+  - name: Claim Line Count
+    expr: COUNT(1)
+    comment: "Number of claim lines (claim x kind x interest x currency)"
+  - name: Claim Count
+    expr: COUNT(DISTINCT source.broker_claim_number)
+    comment: "Distinct claims (broker claim references)"
+    synonyms:
+      - number of claims
+  - name: Settled Amount
+    expr: SUM(source.settled)
+    comment: "Settled (paid) amount in native currency; group by Currency Code"
+    synonyms:
+      - paid
+      - settled
+  - name: Outstanding Amount
+    expr: SUM(source.outstanding)
+    comment: "Outstanding case reserve in native currency; group by Currency Code"
+    synonyms:
+      - outstanding
+      - case reserve
+  - name: Incurred Amount
+    expr: SUM(source.settled + source.outstanding)
+    comment: "Reported incurred = settled + outstanding in native currency, gross of recoveries, no IBNR; group by Currency Code"
+    synonyms:
+      - incurred
+  - name: General Average Incurred Amount
+    expr: SUM(source.settled + source.outstanding) FILTER (WHERE source.interest = 'general average')
+    comment: "Incurred on general average lines in native currency (candidate rule interest = 'general average', unconfirmed)"
+    synonyms:
+      - GA incurred
+  - name: Open Claim Count
+    expr: COUNT(DISTINCT source.broker_claim_number) FILTER (WHERE source.claim_status = 'Open')
+    comment: "Distinct claims with status Open"
