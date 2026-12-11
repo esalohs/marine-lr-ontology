@@ -25,6 +25,8 @@ dimensions:
     synonyms:
       - insured
       - assured
+      - assureds
+      - named insured
   - name: Risk Covered
     expr: source.risk_covered
     comment: "Class of risk covered (marine cargo)"
@@ -68,14 +70,15 @@ measures:
       - number of policies
   - name: Gross Written Premium
     expr: SUM(source.gross_premium)
-    comment: "Gross written premium in native currency; group by Currency Code. Deposit vs final adjusted basis unconfirmed"
+    comment: "Gross written premium in native currency; always group by and return Currency Code. Deposit vs final adjusted basis unconfirmed"
     synonyms:
       - GWP
       - gross premium
       - written premium
+      - premium written
   - name: Average Premium per Policy
     expr: MEASURE(`Gross Written Premium`) / MEASURE(`Policy Count`)
-    comment: "Gross written premium per policy in native currency; group by Currency Code"
+    comment: "Gross written premium per policy in native currency; always group by and return Currency Code"
   - name: Average Line Share Pct
     expr: AVG(source.hereto_share_pct)
     comment: "Simple average of the hereto line share percentage across policies"

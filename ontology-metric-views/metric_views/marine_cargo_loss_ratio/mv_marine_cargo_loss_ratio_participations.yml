@@ -23,7 +23,7 @@ dimensions:
     comment: "Eclipse participation identifier (carrier line on the claim)"
   - name: Broker Claim Number
     expr: source.broker_claim_number
-    comment: "Broker claim reference; one claim per conveyance"
+    comment: "Broker claim reference; one claim per conveyance. Participations are many per claim: aggregate participations per claim before joining claim financials"
     synonyms:
       - claim number
       - claim reference
@@ -71,11 +71,16 @@ measures:
   - name: Outstanding Claim
     expr: SUM(source.outstanding_claim)
     comment: "Outstanding indemnity reserve in native currency; group by Currency Code"
+    synonyms:
+      - outstanding reserve
+      - reserve
   - name: Outstanding Fees
     expr: SUM(source.outstanding_fees)
     comment: "Outstanding fee reserve in native currency; group by Currency Code"
+    synonyms:
+      - outstanding fee reserve
   - name: Participation Incurred
     expr: SUM(source.paid_indemnity + source.paid_fees + source.outstanding_claim + source.outstanding_fees)
-    comment: "Incurred = paid indemnity + paid fees + outstanding claim + outstanding fees, native currency, gross of recoveries; group by Currency Code"
+    comment: "Incurred = paid indemnity + paid fees + outstanding claim + outstanding fees, native currency, gross of recoveries; group by Currency Code. 'Most expensive claim' ranks claims within one currency unless the user names one"
     synonyms:
       - incurred

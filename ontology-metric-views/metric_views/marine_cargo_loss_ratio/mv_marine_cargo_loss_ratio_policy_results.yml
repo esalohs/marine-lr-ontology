@@ -51,6 +51,9 @@ dimensions:
   - name: Inception Month
     expr: DATE_TRUNC('MONTH', source.policy_inception)
     comment: "Month of policy inception"
+    synonyms:
+      - month of inception
+      - inception month
   - name: Valuation Date
     expr: source.valuation_date
     comment: "Date at which paid and outstanding amounts are valued"

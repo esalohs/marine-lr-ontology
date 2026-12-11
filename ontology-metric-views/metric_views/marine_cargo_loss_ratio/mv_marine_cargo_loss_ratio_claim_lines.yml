@@ -5,7 +5,7 @@
 # Policy and claim attributes are denormalized on the line, so no joins are needed.
 # Literal schema: sources span three schemas of the source catalog (MV004 warning, see session 05 summary).
 version: 1.1
-comment: "Marine cargo claim lines from the claims statistics report: settled and outstanding amounts in native currency by claim, kind (Claim or Fee), interest (cargo, expenses, general average) and currency. Sum amounts only within one currency. General average is tracked as its own population via interest = 'general average' (candidate rule, unconfirmed)."
+comment: "Marine cargo claim lines from the claims statistics report: settled and outstanding amounts in native currency by claim, kind (Claim or Fee), interest (cargo, expenses, general average) and currency. Sum amounts only within one currency. General average is tracked as its own population via interest = 'general average' (candidate rule, unconfirmed). 'Claim lines for a policy' means the settled and outstanding amounts per claim, Line Kind, Interest and Currency Code; use Claim Line Count only for 'how many lines'."
 
 source: ${source_catalog}.published.claims_stats_claim_lines
 
@@ -19,7 +19,7 @@ dimensions:
       - UCR
   - name: Policy Number
     expr: source.policy_number
-    comment: "Policy number the claim attaches to"
+    comment: "Policy number the claim attaches to. To find policies with claims but no claim lines, start from mv_marine_cargo_loss_ratio_policy_results Has Claims = 'Yes' and left join on Policy Number, reporting both counts"
   - name: Client Name
     expr: source.client_name
     comment: "Client (assured group) on the policy"
@@ -31,13 +31,16 @@ dimensions:
     comment: "Named insured on the policy"
   - name: Underwriting Year
     expr: YEAR(source.policy_inception)
-    comment: "Underwriting (policy) year: calendar year of policy inception"
+    comment: "Underwriting (policy) year: calendar year of policy inception. Lines without a matched policy year still count: do not add IS NOT NULL filters on it when lining up with mv_marine_cargo_loss_ratio_policy_results"
     synonyms:
       - policy year
       - year of account
   - name: Loss Date
     expr: source.loss_date
-    comment: "Date of loss"
+    comment: "Date of loss of the claim line"
+    synonyms:
+      - loss date
+      - date of loss
     format:
       type: date
       date_format: year_month_day
@@ -52,7 +55,7 @@ dimensions:
     comment: "Claim status (Open or Closed)"
   - name: Line Kind
     expr: source.kind
-    comment: "Line kind: Claim (indemnity) or Fee (adjuster/surveyor fees)"
+    comment: "Line kind, values 'Claim' (indemnity) and 'Fee' (adjuster/surveyor fees). A claim vs fee split is one row per Line Kind and Currency Code"
     synonyms:
       - kind
   - name: Interest
@@ -100,7 +103,7 @@ measures:
       - incurred
   - name: General Average Incurred Amount
     expr: SUM(source.settled + source.outstanding) FILTER (WHERE source.interest = 'general average')
-    comment: "Incurred on general average lines in native currency (candidate rule interest = 'general average', unconfirmed)"
+    comment: "Incurred on general average lines in native currency (candidate rule interest = 'general average', unconfirmed). Already restricted to general average lines: add no extra Interest filter; group by Currency Code"
     synonyms:
       - GA incurred
   - name: Open Claim Count

@@ -5,7 +5,7 @@
 # (data_model_summary.md), so it is not joined here; USD totals live in mv_marine_cargo_loss_ratio_policy_results.
 # Literal schema: sources span three schemas of the source catalog (MV004 warning, see session 05 summary).
 version: 1.1
-comment: "Marine cargo claim financials at the current valuation: paid, outstanding, gross incurred, recoveries and net incurred per claim, participation and native currency, with claim, policy and insured-party attributes. Only current rows (is_current). Sum amounts only within one currency. Recoveries are 0 in this data, so gross and net incurred are equal."
+comment: "Marine cargo claim financials at the current valuation: paid, outstanding, gross incurred, recoveries and net incurred per claim, participation and native currency, with claim, policy and insured-party attributes. Only current rows (is_current). Sum amounts only within one currency. Recoveries are 0 in this data, so gross and net incurred are equal. There is no FX-converted claim amount here: 'in USD' or 'USD claims' means filter Currency Code = 'USD'. Underwriting Year is the key to line up with mv_marine_cargo_loss_ratio_policy_results; when comparing with premium, start from the premium years (left join) so years with premium but no claims in the chosen currency are kept."
 
 source: ${source_catalog}.published.loss_claims_financial_detail
 
@@ -46,7 +46,7 @@ filter: source.is_current = true
 dimensions:
   - name: Currency Code
     expr: source.currency_code
-    comment: "Native (original) currency of the amounts"
+    comment: "Native (original) currency of the amounts. 'In USD' or 'USD claims' means filter Currency Code = 'USD' (no FX conversion in this view). Ratios of amounts, such as recovery share, must be grouped by Currency Code"
     synonyms:
       - currency
   - name: Valued As Of
@@ -84,7 +84,7 @@ dimensions:
     comment: "Policy number the claim attaches to"
   - name: Underwriting Year
     expr: YEAR(claim.claim_policy.pas_policy.inception)
-    comment: "Underwriting (policy) year: calendar year of policy inception"
+    comment: "Underwriting (policy) year: calendar year of policy inception. Join key to mv_marine_cargo_loss_ratio_policy_results; keep years that have premium but no claims (left join from premium)"
     synonyms:
       - policy year
       - year of account
@@ -123,13 +123,13 @@ measures:
       - case reserve
   - name: Gross Incurred Amount
     expr: SUM(source.incurred_total)
-    comment: "Gross incurred (paid + outstanding, before salvage/subrogation recoveries, no IBNR) in native currency; group by Currency Code"
+    comment: "Gross incurred (paid + outstanding, before salvage/subrogation recoveries, no IBNR) in native currency, not FX-converted; group by Currency Code, and for 'USD' filter Currency Code = 'USD'"
     synonyms:
       - incurred
       - gross incurred
   - name: Recovered Amount
     expr: SUM(source.recovered_total)
-    comment: "Salvage and subrogation recoveries in native currency (always 0 in this data)"
+    comment: "Salvage and subrogation recoveries in native currency, not FX-converted (always 0 in this data); group by Currency Code, and for 'USD' filter Currency Code = 'USD'"
     synonyms:
       - recoveries
       - salvage

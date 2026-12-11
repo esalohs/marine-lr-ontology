@@ -15,5 +15,97 @@
       "correct": 75,
       "n": 110
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "comments: view, Currency Code, Underwriting Year, Gross Incurred Amount, Recovered Amount (native currency / USD filter / left join from premium)",
+        "questions": [
+          "a-023",
+          "a-031",
+          "x-032",
+          "x-033"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claims_financials"
+      },
+      {
+        "change": "comments: view, Policy Number, Underwriting Year, Line Kind, General Average Incurred Amount",
+        "questions": [
+          "a-013",
+          "x-002",
+          "x-016",
+          "x-003",
+          "x-027",
+          "x-036"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_lines"
+      },
+      {
+        "change": "synonyms loss date, date of loss on Loss Date",
+        "questions": [
+          "x-035"
+        ],
+        "step": 2,
+        "view": "mv_marine_cargo_loss_ratio_claim_lines"
+      },
+      {
+        "change": "comments: Broker Claim Number, Participation Incurred",
+        "questions": [
+          "x-018",
+          "x-039"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_participations"
+      },
+      {
+        "change": "synonyms outstanding reserve, reserve (Outstanding Claim); outstanding fee reserve (Outstanding Fees)",
+        "questions": [
+          "b-014"
+        ],
+        "step": 2,
+        "view": "mv_marine_cargo_loss_ratio_participations"
+      },
+      {
+        "change": "synonyms assureds, named insured (Insured Name); premium written (Gross Written Premium)",
+        "questions": [
+          "b-022",
+          "x-022"
+        ],
+        "step": 2,
+        "view": "mv_marine_cargo_loss_ratio_policy_premium"
+      },
+      {
+        "change": "comments: Gross Written Premium, Average Premium per Policy (return Currency Code)",
+        "questions": [
+          "b-023"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_policy_premium"
+      },
+      {
+        "change": "synonyms month of inception, inception month (Inception Month)",
+        "questions": [
+          "x-022"
+        ],
+        "step": 2,
+        "view": "mv_marine_cargo_loss_ratio_policy_results"
+      }
+    ],
+    "eval_run_id": "01f1f590bda01dc897a46530a99a8847",
+    "holdout": {
+      "accuracy": 0.71875,
+      "correct": 23,
+      "n": 32
+    },
+    "iteration": 1,
+    "label": "iteration_01",
+    "started_at": "2026-12-11T18:29:02+00:00",
+    "tuning": {
+      "accuracy": 0.7,
+      "correct": 77,
+      "n": 110
+    }
   }
 ]
